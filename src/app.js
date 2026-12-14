@@ -18,7 +18,14 @@ import {
   monthSeries,
   DEFAULT_RATE,
 } from './data.js';
-import { SEED_CARS } from './seed.js';
+import {
+  getCars,
+  getUsdRate,
+  createCar as createCarRequest,
+  saveCar as saveCarRequest,
+  deleteCar as deleteCarRequest,
+  replaceCollection,
+} from './api.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -35,9 +42,15 @@ function escapeHtml(s) {
 
 function formatDate(d) {
   if (!d) return '—';
-  const [y, m, day] = String(d).split('-');
-  if (!y || !m || !day) return d;
-  return `${day}.${m}.${y}`;
+  if (d instanceof Date) {
+    if (Number.isNaN(d.getTime())) return '—';
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    return `${day}.${month}.${d.getFullYear()}`;
+  }
+  const match = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return String(d);
+  return `${match[3]}.${match[2]}.${match[1]}`;
 }
 
 let toastTimer;
@@ -266,7 +279,7 @@ function cellHtml(c, key) {
       return html;
     }
     case 'msrp': return escapeHtml(c.msrp || '—');
-    case 'date': return formatDate(c.date);
+    case 'purchased': return formatDate(c.purchased);
     case 'received': return formatDate(c.received);
     case 'store': return escapeHtml(c.store || '—');
     case 'case': return c.inCase === 'Нет' ? '🚫 Нет' : '✅ Да';
@@ -322,7 +335,6 @@ function render() {
   renderCharts();
   renderMakerOptions();
   renderTable();
-  schedulePush();
 }
 
 // ---------- Форма (сворачиваемая) ----------
@@ -335,7 +347,7 @@ function readForm() {
     scale: $('#fScale').value,
     price: Number($('#fPrice').value) || 0,
     msrp: $('#fMsrp').value.trim(),
-    date: $('#fDate').value,
+    purchased: $('#fPurchased').value,
     received: $('#fReceived').value,
     store: $('#fStore').value.trim(),
     inCase: $('#fCase').value,
@@ -346,7 +358,8 @@ function readForm() {
 
 function resetForm() {
   form.reset();
-  $('#fDate').value = new Date().toISOString().slice(0, 10);
+  $('#fPurchased').value = new Date().toISOString().slice(0, 10);
+  $('#rateStatus').textContent = '';
   state.editingId = null;
   $('#submitBtn').textContent = 'Добавить';
   $('#cancelBtn').classList.add('hidden');
@@ -368,10 +381,33 @@ $('#formToggle').addEventListener('click', () => {
   form.classList.contains('hidden') ? openForm() : closeForm();
 });
 
+$('#fetchRateBtn').addEventListener('click', async () => {
+  const purchaseDate = $('#fPurchased').value;
+  if (!purchaseDate) return toast('Сначала укажи дату покупки');
+
+  const button = $('#fetchRateBtn');
+  button.disabled = true;
+  button.textContent = 'Загрузка...';
+  $('#rateStatus').textContent = '';
+  try {
+    const { rate, date } = await getUsdRate(purchaseDate);
+    const value = Number(rate).toFixed(4);
+    $('#fRate').value = value;
+    $('#rateStatus').textContent = `Курс ЦБ РФ${date ? ` на ${date}` : ''}: ${value} ₽/$`;
+  } catch (error) {
+    $('#rateStatus').textContent = error.message;
+    toast('Не удалось получить курс USD: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Курс на дату';
+  }
+});
+
 function startEdit(id) {
   const c = getCar(id);
   if (!c) return;
   closeDetail();
+  $('#rateStatus').textContent = '';
   state.editingId = id;
   $('#fMake').value = c.make || '';
   $('#fModel').value = c.model || '';
@@ -380,7 +416,7 @@ function startEdit(id) {
   $('#fScale').value = c.scale || '1:64';
   $('#fPrice').value = c.price;
   $('#fMsrp').value = c.msrp || '';
-  $('#fDate').value = c.date || '';
+  $('#fPurchased').value = c.purchased || '';
   $('#fReceived').value = c.received || '';
   $('#fStore').value = c.store || '';
   $('#fCase').value = c.inCase || 'Да';
@@ -393,24 +429,30 @@ function startEdit(id) {
   form.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = readForm();
   if (!data.make && !data.model) return toast('Укажи марку и модель');
-  if (!data.date) return toast('Укажи дату покупки');
+  if (!data.purchased) return toast('Укажи дату покупки');
   if (data.price <= 0) return toast('Укажи цену');
   if (data.msrp && data.rate <= 0) return toast('Указан MSRP — укажи курс USD, ₽ (с cbr.ru на дату покупки)');
 
-  if (state.editingId) {
-    updateCar(state.editingId, data);
-    toast('Изменения сохранены');
-  } else {
-    addCar(data);
-    toast('Машинка добавлена 🏁');
+  try {
+    if (state.editingId) {
+      const saved = await saveCarRequest(state.editingId, data);
+      updateCar(state.editingId, saved);
+      toast('Изменения сохранены');
+    } else {
+      const saved = await createCarRequest(data);
+      addCar(saved);
+      toast('Машинка добавлена 🏁');
+    }
+    resetForm();
+    closeForm();
+    render();
+  } catch (error) {
+    toast('Не удалось сохранить: ' + error.message);
   }
-  resetForm();
-  closeForm();
-  render();
 });
 
 $('#cancelBtn').addEventListener('click', () => {
@@ -435,7 +477,7 @@ function openDetail(id) {
     ['Цена (уплачено)', formatMoney(c.price)],
     ['MSRP', c.msrp ? `${c.msrp} ≈ ${msrpRub(c) > 0 ? formatMoney(msrpRub(c)) : '?'}` : 'неизвестен'],
     ...(msrpRub(c) > 0 ? [['Курс на дату покупки', `${carRate(c)} ₽/$ (ЦБ РФ)`]] : []),
-    ['Дата покупки', formatDate(c.date)],
+    ['Дата покупки', formatDate(c.purchased)],
     ['Дата получения', c.received ? formatDate(c.received) : '—'],
     ['Куплена в', c.store || '—'],
     ['Под кейсом', c.inCase === 'Нет' ? '🚫 Нет' : '✅ Да'],
@@ -453,15 +495,10 @@ function openDetail(id) {
     ]);
   }
 
-  // Дней владения
+  // Дней владения с даты получения
   const d = daysOwned(c);
   if (d !== null) {
-    let owned = `${d} ${plural(d, 'день', 'дня', 'дней')} с покупки`;
-    if (c.received) {
-      const recvDays = daysOwned({ date: c.received });
-      owned += `; в кейсе/руках — ${recvDays} ${plural(recvDays, 'день', 'дня', 'дней')}`;
-    }
-    rows.push(['Владение', owned]);
+    rows.push(['Владение', `${d} ${plural(d, 'день', 'дня', 'дней')} с получения`]);
   }
 
   $('#detailBody').innerHTML =
@@ -492,10 +529,15 @@ $('#detailDel').addEventListener('click', async () => {
   const c = getCar(detailId);
   const ok = await confirmDialog(`Удалить «${c ? fullName(c) : ''}»?`);
   if (ok) {
-    removeCar(detailId);
-    closeDetail();
-    render();
-    toast('Удалено');
+    try {
+      await deleteCarRequest(detailId);
+      removeCar(detailId);
+      closeDetail();
+      render();
+      toast('Удалено');
+    } catch (error) {
+      toast('Не удалось удалить: ' + error.message);
+    }
   }
 });
 
@@ -511,10 +553,15 @@ tbody.addEventListener('click', async (e) => {
     const c = getCar(id);
     const ok = await confirmDialog(`Удалить «${c ? fullName(c) : ''}»?`);
     if (ok) {
-      removeCar(id);
-      if (state.editingId === id) resetForm();
-      render();
-      toast('Удалено');
+      try {
+        await deleteCarRequest(id);
+        removeCar(id);
+        if (state.editingId === id) resetForm();
+        render();
+        toast('Удалено');
+      } catch (error) {
+        toast('Не удалось удалить: ' + error.message);
+      }
     }
   } else {
     openDetail(id);
@@ -590,7 +637,7 @@ $('#exportCsv').addEventListener('click', () => {
     'MSRP', 'Дата покупки', 'Дата получения', 'Масштаб', 'Куплена в', 'Под кейсом', 'Курс USD ₽', 'Модификации'];
   const rows = state.cars.map((c) => [
     c.make, c.model, c.color, c.maker, c.price,
-    c.msrp, c.date, c.received, c.scale, c.store, c.inCase, c.rate || '', c.mods,
+    c.msrp, c.purchased, c.received, c.scale, c.store, c.inCase, c.rate || '', c.mods,
   ]);
   const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
   download('\ufeff' + csv, 'collection.csv', 'text/csv;charset=utf-8');
@@ -607,185 +654,24 @@ $('#importFile').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const data = JSON.parse(reader.result);
       if (!Array.isArray(data)) throw new Error('not array');
-      replaceCars(data);
+      const saved = await replaceCollection(data);
+      replaceCars(saved);
       render();
       toast(`Импортировано: ${state.cars.length} шт`);
     } catch (err) {
-      toast('Не удалось прочитать файл');
+      toast('Не удалось импортировать: ' + err.message);
     }
   };
   reader.readAsText(file);
   e.target.value = '';
 });
 
-// ---------- Синхронизация через GitHub Gist ----------
-// Токен хранится только в localStorage этого устройства (вне песочницы).
-const syncMem = {};
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return syncMem[k] || null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { syncMem[k] = v; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) { delete syncMem[k]; } },
-};
-
-let syncReady = false;
-let pushTimer = null;
-
-function setSyncStatus(msg) {
-  $('#syncStatus').textContent = msg;
-}
-
-function syncHeaders() {
-  return {
-    'Authorization': 'Bearer ' + store.get('garageToken'),
-    'Accept': 'application/vnd.github+json',
-  };
-}
-
-async function apiCall(url, opts) {
-  const resp = await fetch(url, opts);
-  if (!resp.ok) {
-    let msg = 'HTTP ' + resp.status;
-    if (resp.status === 404) msg += ' — скорее всего у токена нет доступа к гистам: нужен Classic-токен с галочкой «gist»';
-    if (resp.status === 401) msg += ' — токен недействителен или скопирован с ошибкой';
-    if (resp.status === 403) msg += ' — токену запрещены нужные права';
-    throw new Error(msg);
-  }
-  return resp.json();
-}
-
-function schedulePush() {
-  if (!syncReady || !store.get('garageGistId')) return;
-  clearTimeout(pushTimer);
-  pushTimer = setTimeout(pushGist, 1500);
-}
-
-async function pushGist() {
-  const id = store.get('garageGistId');
-  if (!id || !store.get('garageToken')) return setSyncStatus('Синхронизация не настроена.');
-  try {
-    setSyncStatus('Сохраняю в гист...');
-    await apiCall('https://api.github.com/gists/' + id, {
-      method: 'PATCH',
-      headers: syncHeaders(),
-      body: JSON.stringify({ files: { 'collection.json': { content: JSON.stringify(state.cars, null, 2) } } }),
-    });
-    setSyncStatus('✓ Синхронизировано: ' + new Date().toLocaleTimeString('ru-RU'));
-  } catch (e) {
-    setSyncStatus('Ошибка сохранения: ' + e.message);
-  }
-}
-
-async function pullGist() {
-  const id = store.get('garageGistId');
-  if (!id || !store.get('garageToken')) return;
-  try {
-    setSyncStatus('Загружаю с гита...');
-    const data = await apiCall('https://api.github.com/gists/' + id, { headers: syncHeaders() });
-    const file = data.files['collection.json'];
-    if (!file) throw new Error('файл не найден');
-    const list = JSON.parse(file.content);
-    if (!Array.isArray(list)) throw new Error('неверный формат');
-    replaceCars(list);
-    render();
-    setSyncStatus('✓ Загружено ' + list.length + ' шт · ' + new Date().toLocaleTimeString('ru-RU'));
-  } catch (e) {
-    setSyncStatus('Ошибка загрузки: ' + e.message);
-  }
-}
-
-// Ищем уже созданный ранее гист коллекции (по описанию), чтобы не создавать дубли
-async function findExistingGist() {
-  const list = await apiCall('https://api.github.com/gists', { headers: syncHeaders() });
-  const found = list.find((g) => String(g.description || '').toLowerCase().includes('гараж коллекционера'));
-  return found ? found.id : null;
-}
-
-async function connectGist() {
-  const token = $('#tokenInput').value.trim() || store.get('garageToken');
-  if (!token) return toast('Сначала введи токен');
-  store.set('garageToken', token);
-  $('#tokenInput').value = '';
-  if (store.get('garageGistId')) return pullGist();
-  try {
-    setSyncStatus('Ищу существующий гист...');
-    const id = await findExistingGist();
-    if (id) {
-      store.set('garageGistId', id);
-      syncReady = true;
-      toast('Гист найден и подключён');
-      await pullGist();
-    } else {
-      await createGist(token);
-    }
-  } catch (e) {
-    setSyncStatus('Ошибка подключения к гисту: ' + e.message);
-  }
-}
-
-async function createGist(token) {
-  if (!token) return toast('Сначала введи токен');
-  try {
-    setSyncStatus('Создаю гист...');
-    const data = await apiCall('https://api.github.com/gists', {
-      method: 'POST',
-      headers: syncHeaders(),
-      body: JSON.stringify({
-        description: 'Коллекция машинок — гараж коллекционера',
-        public: false,
-        files: { 'collection.json': { content: JSON.stringify(state.cars, null, 2) } },
-      }),
-    });
-    store.set('garageGistId', data.id);
-    setSyncStatus('✓ Гист создан. Дальше — автоматически.');
-    toast('Гист создан');
-  } catch (e) {
-    setSyncStatus('Ошибка создания гиста: ' + e.message);
-  }
-}
-
-$('#syncToggle').addEventListener('click', () => {
-  const open = !$('#syncBody').classList.toggle('hidden');
-  $('#syncToggle').setAttribute('aria-expanded', String(open));
-  $('#syncToggle').classList.toggle('open', open);
-});
-$('#saveTokenBtn').addEventListener('click', () => {
-  const t = $('#tokenInput').value.trim();
-  if (!t) return toast('Введи токен');
-  store.set('garageToken', t);
-  $('#tokenInput').value = '';
-  toast('Токен сохранён, подключаюсь к гисту...');
-  connectGist();
-});
-$('#syncCreateBtn').addEventListener('click', connectGist);
-$('#syncPushBtn').addEventListener('click', () => {
-  if (!store.get('garageGistId')) return toast('Сначала создай гист');
-  pushGist();
-});
-$('#syncPullBtn').addEventListener('click', () => {
-  if (!store.get('garageGistId')) return toast('Сначала создай гист');
-  pullGist();
-});
-$('#syncForgetBtn').addEventListener('click', () => {
-  store.del('garageToken');
-  store.del('garageGistId');
-  syncReady = false;
-  setSyncStatus('Синхронизация не настроена.');
-  toast('Токен и гист забыты на этом устройстве');
-});
-
-// Первичная загрузка: если гист подключён — тянем данные с него
-if (store.get('garageGistId') && store.get('garageToken')) {
-  pullGist().finally(() => { syncReady = true; });
-} else {
-  syncReady = true;
-}
-
 // ---------- Инициализация: загрузка коллекции из CSV ----------
-$('#fDate').value = new Date().toISOString().slice(0, 10);
+$('#fPurchased').value = new Date().toISOString().slice(0, 10);
 
 // Диапазон дат по умолчанию: текущая дата минус год — сегодня
 const today = new Date();
@@ -796,5 +682,12 @@ $('#rangeFrom').value = state.charts.monthly.from;
 $('#rangeTo').value = state.charts.monthly.to;
 
 renderColChecks();
-replaceCars(SEED_CARS);
-render();
+getCars()
+  .then((cars) => {
+    replaceCars(cars);
+    render();
+  })
+  .catch((error) => {
+    tbody.innerHTML = `<tr><td colspan="${COLUMNS.length + 2}" class="empty">Не удалось подключиться к серверу: ${escapeHtml(error.message)}. Запусти backend и обнови страницу.</td></tr>`;
+    toast('Ошибка загрузки коллекции: ' + error.message);
+  });

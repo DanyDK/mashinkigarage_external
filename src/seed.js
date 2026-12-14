@@ -1,8 +1,7 @@
-// Реальная коллекция, импортирована из CSV "mashinki - 1_18.csv" (13.12.2026)
-// rate — официальный курс ЦБ РФ USD/RUB на дату покупки (или ближайшую датуnear неё)
-
+// Initial collection inserted into PostgreSQL only when the cars table is empty.
 export const SEED_CARS = [
   {
+    id: 'c7',
     make: 'Ferrari',
     model: 'SF90 XX Stradale',
     color: 'Rosso Magma',
@@ -10,14 +9,15 @@ export const SEED_CARS = [
     scale: '1:18',
     price: 4004,
     msrp: '$60',
-    date: '2026-02-24',
+    purchased: '2026-02-24',
     received: '2026-03-05',
     store: 'AliExpress',
     inCase: 'Нет',
     mods: 'Покраска болтов дисков',
-    rate: 76.7519, // курс ЦБ на 24.02.2026
+    rate: 76.7519,
   },
   {
+    id: 'c8',
     make: 'Ferrari',
     model: 'Daytona SP3',
     color: 'Rosso Corsa',
@@ -25,14 +25,15 @@ export const SEED_CARS = [
     scale: '1:18',
     price: 7887,
     msrp: '$110',
-    date: '2026-03-06',
+    purchased: '2026-03-06',
     received: '2026-03-31',
     store: 'OZON (Межд.)',
     inCase: 'Да',
     mods: '',
-    rate: 78.19, // курс ЦБ на 06.03.2026
+    rate: 78.19,
   },
   {
+    id: 'c9',
     make: 'Porsche',
     model: '963 4.6L Turbo V8',
     color: '#12 6h Spa 2024',
@@ -40,14 +41,15 @@ export const SEED_CARS = [
     scale: '1:18',
     price: 10400,
     msrp: '$110',
-    date: '2026-04-23',
+    purchased: '2026-04-23',
     received: '2026-04-24',
     store: 'OZON',
     inCase: 'Да',
     mods: 'Дата покупки примерная (? в исходной таблице)',
-    rate: 74.9995, // курс ЦБ на 23.04.2026
+    rate: 74.9995,
   },
   {
+    id: 'c10',
     make: 'Aston Martin',
     model: 'Valkyrie',
     color: 'Silver',
@@ -55,14 +57,15 @@ export const SEED_CARS = [
     scale: '1:64',
     price: 1575,
     msrp: '$10',
-    date: '2025-01-09',
+    purchased: '2025-01-09',
     received: '2025-01-11',
     store: 'scale-car.ru',
     inCase: 'Да',
     mods: '',
-    rate: 101.6797, // курс ЦБ на 09.01.2025
+    rate: 101.6797,
   },
   {
+    id: 'c11',
     make: 'McLaren',
     model: '600LT',
     color: 'Blue Metallic',
@@ -70,14 +73,15 @@ export const SEED_CARS = [
     scale: '1:64',
     price: 2213,
     msrp: '$25',
-    date: '2025-01-11',
+    purchased: '2025-01-11',
     received: '2025-01-21',
     store: 'AliExpress',
     inCase: 'Да',
     mods: '',
-    rate: 101.6797, // курс ЦБ на 09.01.2025 (11.01 — выходной, курс близок)
+    rate: 101.6797,
   },
   {
+    id: 'c12',
     make: 'Rolls Royce',
     model: 'Phantom',
     color: 'Black Matte',
@@ -85,11 +89,27 @@ export const SEED_CARS = [
     scale: '1:64',
     price: 1552,
     msrp: '',
-    date: '2025-01-12',
+    purchased: '2025-01-12',
     received: '2025-01-21',
     store: 'AliExpress',
     inCase: 'Да',
     mods: 'MSRP неизвестно (?)',
-    rate: 101.6797, // курс ЦБ на 09.01.2025 (12.01 — выходной, курс близок)
+    rate: 101.6797,
+  },
+  {
+    id: 'c13',
+    make: 'Koenigsegg',
+    model: 'CC850',
+    color: 'Red Wine',
+    maker: 'LCD',
+    scale: '1:64',
+    price: 2268,
+    msrp: '25',
+    purchased: '2026-12-08',
+    received: '',
+    store: 'AliExpress',
+    inCase: 'Да',
+    mods: '',
+    rate: 82.81,
   },
 ];

@@ -63,12 +63,6 @@ main{
 }
 .rate-input{width:120px}
 
-/* Синхронизация через гист */
-#syncBody{margin-top:14px}
-.sync-note{margin:0 0 12px}
-#syncBody .field{margin-bottom:12px}
-.sync-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.sync-status{margin:0}
 .rate-note{color:var(--muted);font-size:12.5px}
 
 .diff-pos{color:var(--danger)}
@@ -96,6 +90,9 @@ main{
   font-size:13px;
   color:var(--muted);
 }
+.rate-field-row{display:flex;align-items:stretch;gap:8px}
+.rate-field-row input{flex:1;min-width:0}
+.rate-field-row button{white-space:nowrap}
 .field-wide{grid-column:1/-1}
 
 input,select,textarea{

@@ -371,7 +371,7 @@ tbody tr:hover td{background:var(--panel2)}
             <input id="fMsrp" type="text" placeholder="$110">
           </label>
           <label class="field">Дата покупки *
-            <input id="fDate" type="date">
+            <input id="fPurchased" type="date">
           </label>
           <label class="field">Дата получения
             <input id="fReceived" type="date">
@@ -388,8 +388,10 @@ tbody tr:hover td{background:var(--panel2)}
           <label class="field">Курс USD, ₽ (на дату покупки)
             <div class="rate-row">
               <input id="fRate" type="number" min="1" step="0.01" placeholder="82.79">
-              <button type="button" id="fetchRateBtn" class="ghost">💱 Получить курс</button>
+              <button type="button" id="fetchRateBtn" class="ghost">Курс на дату</button>
             </div>
+            <span class="rate-note" id="rateStatus"></span>
+            <span class="rate-note">Источник курса: <a href="https://www.cbr-xml-daily.ru/" target="_blank" rel="noopener noreferrer">cbr-xml-daily.ru</a>.</span>
           </label>
           <label class="field field-wide">Модификации / заметки
             <textarea id="fMods" placeholder="Покраска болтов дисков, состояние, где купил..."></textarea>
@@ -443,8 +445,8 @@ tbody tr:hover td{background:var(--panel2)}
           <option value="all">Все производители</option>
         </select>
         <select id="sort">
-          <option value="date-desc">Сначала новые</option>
-          <option value="date-asc">Сначала старые</option>
+          <option value="purchased-desc">Сначала новые</option>
+          <option value="purchased-asc">Сначала старые</option>
           <option value="price-desc">Цена: по убыванию</option>
           <option value="price-asc">Цена: по возрастанию</option>
           <option value="name-asc">По названию</option>
@@ -473,8 +475,8 @@ tbody tr:hover td{background:var(--panel2)}
     </section>
 
     <footer class="hint">
-      ⚠️ Данные хранятся в памяти вкладки и сбрасываются при обновлении страницы.
-      Чтобы сохранить коллекцию — выгружай CSV или JSON и импортируй позже.
+      ⚠️ Без подключённого GitHub Gist данные хранятся только в этой вкладке.
+      Подключи Gist или регулярно выгружай коллекцию в JSON.
     </footer>
   </main>
 
@@ -515,7 +517,7 @@ const COLUMNS = [
   { key: 'scale', label: 'Масштаб' },
   { key: 'price', label: 'Цена (уплачено)' },
   { key: 'msrp', label: 'MSRP' },
-  { key: 'date', label: 'Дата покупки' },
+  { key: 'purchased', label: 'Дата покупки' },
   { key: 'received', label: 'Дата получения' },
   { key: 'store', label: 'Куплена в' },
   { key: 'case', label: 'Под кейсом' },
@@ -524,11 +526,11 @@ const COLUMNS = [
   { key: 'mods', label: 'Модификации' },
 ];
 
-const DEFAULT_COLUMNS = ['make', 'maker', 'scale', 'price', 'msrp', 'date'];
+const DEFAULT_COLUMNS = ['make', 'maker', 'scale', 'price', 'msrp', 'purchased'];
 
 const state = {
   cars: [],
-  filters: { search: '', scale: 'all', maker: 'all', sort: 'date-desc' },
+  filters: { search: '', scale: 'all', maker: 'all', sort: 'purchased-desc' },
   editingId: null,
   columns: [...DEFAULT_COLUMNS],
   charts: {
@@ -543,7 +545,13 @@ const state = {
 };
 
 let nextId = 1;
-const genId = () => 'c' + (nextId++);
+const genId = () => {
+  let id;
+  do {
+    id = 'c' + nextId++;
+  } while (state.cars.some((c) => c.id === id));
+  return id;
+};
 
 function fullName(c) {
   return [c.make, c.model].filter(Boolean).join(' ').trim();
@@ -553,7 +561,7 @@ function addCar(data) {
   state.cars.push({
     id: genId(),
     make: '', model: '', color: '', maker: '',
-    scale: '1:64', price: 0, msrp: '', date: '', received: '',
+    scale: '1:64', price: 0, msrp: '', purchased: '', received: '',
     store: '', inCase: 'Да', mods: '', rate: 0,
     ...data,
   });
@@ -574,22 +582,32 @@ function getCar(id) {
 }
 
 function replaceCars(list) {
-  state.cars = list.map((c) => ({
-    id: genId(),
-    make: c.make || c.name || '',
-    model: c.model || '',
-    color: c.color || '',
-    maker: c.maker || c.brand || '',
-    scale: c.scale || '1:64',
-    price: Number(c.price) || 0,
-    msrp: c.msrp || '',
-    date: c.date || '',
-    received: c.received || '',
-    store: c.store || '',
-    inCase: c.inCase || 'Да',
-    mods: c.mods || '',
-    rate: Number(c.rate) || 0,
-  }));
+  const ids = new Set();
+  state.cars = list.map((c) => {
+    let id = c.id ? String(c.id) : '';
+    if (!id || ids.has(id)) {
+      do {
+        id = genId();
+      } while (ids.has(id));
+    }
+    ids.add(id);
+    return {
+      id,
+      make: c.make || c.name || '',
+      model: c.model || '',
+      color: c.color || '',
+      maker: c.maker || c.brand || '',
+      scale: c.scale || '1:64',
+      price: Number(c.price) || 0,
+      msrp: c.msrp || '',
+      purchased: c.purchased || c.date || '',
+      received: c.received || '',
+      store: c.store || '',
+      inCase: c.inCase || 'Да',
+      mods: c.mods || '',
+      rate: Number(c.rate) || 0,
+    };
+  });
 }
 
 function uniqueMakers() {
@@ -599,8 +617,8 @@ function uniqueMakers() {
 }
 
 const sorters = {
-  'date-desc': (a, b) => String(b.date || '').localeCompare(String(a.date || '')),
-  'date-asc': (a, b) => String(a.date || '').localeCompare(String(b.date || '')),
+  'purchased-desc': (a, b) => String(b.purchased || '').localeCompare(String(a.purchased || '')),
+  'purchased-asc': (a, b) => String(a.purchased || '').localeCompare(String(b.purchased || '')),
   'price-desc': (a, b) => (Number(b.price) || 0) - (Number(a.price) || 0),
   'price-asc': (a, b) => (Number(a.price) || 0) - (Number(b.price) || 0),
   'name-asc': (a, b) => fullName(a).localeCompare(fullName(b)),
@@ -618,7 +636,7 @@ function filteredCars() {
     }
     return true;
   });
-  return [...list].sort(sorters[sort] || sorters['date-desc']);
+  return [...list].sort(sorters[sort] || sorters['purchased-desc']);
 }
 
 const moneyFmt = new Intl.NumberFormat('ru-RU', {
@@ -646,8 +664,8 @@ function msrpRub(c) {
 }
 
 function daysOwned(c) {
-  if (!c.date) return null;
-  return Math.max(0, Math.floor((Date.now() - new Date(c.date).getTime()) / 86400000));
+  if (!c.received) return null;
+  return Math.max(0, Math.floor((Date.now() - new Date(c.received).getTime()) / 86400000));
 }
 
 function monthSeries(from, to) {
@@ -661,7 +679,7 @@ function monthSeries(from, to) {
   while (d <= end) {
     const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     const sum = state.cars
-      .filter((c) => String(c.date || '').slice(0, 7) === key)
+      .filter((c) => String(c.purchased || '').slice(0, 7) === key)
       .reduce((s, c) => s + (Number(c.price) || 0), 0);
     list.push({
       key,
@@ -694,12 +712,12 @@ function computeStats() {
   const now = new Date();
   const thisMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
   const spentThisMonth = cars
-    .filter((c) => String(c.date || '').slice(0, 7) === thisMonth)
+    .filter((c) => String(c.purchased || '').slice(0, 7) === thisMonth)
     .reduce((s, c) => s + (Number(c.price) || 0), 0);
 
   const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
   const spentLast30 = cars
-    .filter((c) => c.date && new Date(c.date).getTime() >= cutoff)
+    .filter((c) => c.purchased && new Date(c.purchased).getTime() >= cutoff)
     .reduce((s, c) => s + (Number(c.price) || 0), 0);
 
   const byScale = {};
@@ -731,12 +749,12 @@ function computeStats() {
 
   const inCaseCount = cars.filter((c) => c.inCase === 'Да').length;
 
-  // Самая старая и самая новая машинка по дате покупки
+  // Самая старая по дате покупки; самую новую ищем среди уже полученных
   let oldest = null, newest = null;
   for (const c of cars) {
-    if (!c.date) continue;
-    if (!oldest || c.date < oldest.date) oldest = c;
-    if (!newest || c.date > newest.date) newest = c;
+    if (!c.purchased) continue;
+    if (!oldest || c.purchased < oldest.purchased) oldest = c;
+    if (c.received && (!newest || c.purchased > newest.purchased)) newest = c;
   }
 
   return {
@@ -748,26 +766,38 @@ function computeStats() {
   };
 }
 
-// Реальная коллекция, импортирована из CSV "mashinki - 1_18.csv"
+// Текущая коллекция; синхронизируется с collection.json в GitHub Gist
 const SEED_CARS = [
-  { make: 'Ferrari', model: 'SF90 XX Stradale', color: 'Rosso Magma', maker: 'Bburago',
-    scale: '1:18', price: 4004, msrp: '$60', date: '2026-02-24', received: '2026-03-05',
-    store: 'AliExpress', inCase: 'Нет', mods: 'Покраска болтов дисков', rate: 76.7519 },
-  { make: 'Ferrari', model: 'Daytona SP3', color: 'Rosso Corsa', maker: 'Bburago',
-    scale: '1:18', price: 7887, msrp: '$110', date: '2026-03-06', received: '2026-03-31',
-    store: 'OZON (Межд.)', inCase: 'Да', mods: '', rate: 78.19 },
-  { make: 'Porsche', model: '963 4.6L Turbo V8', color: '#12 6h Spa 2024', maker: 'Norev',
-    scale: '1:18', price: 10400, msrp: '$110', date: '2026-04-23', received: '2026-04-24',
+  { id: 'c13', make: 'Koenigsegg', model: 'CC850', color: 'Red Wine', maker: 'LCD',
+    scale: '1:64', price: 2268, msrp: '25', purchased: '2026-12-08', received: '',
+    store: 'AliExpress', inCase: 'Да', mods: '', rate: 82.81 },
+  { id: 'e7baeec1-26e1-4636-bd12-b696cbf341f6', make: 'Ferrari', model: '12 Cilindri', color: 'Celeste Trevi', maker: '7CM',
+    scale: '1:64', price: 1671, msrp: '20', purchased: '2026-12-06', received: '',
+    store: 'OZON', inCase: 'Да', mods: '', rate: 83.3782 },
+  { id: '2b2f1471-bf6d-4636-a8bf-87a16de23766', make: 'McLaren', model: 'MCL34', color: '#4 Lando Norris 2024', maker: 'MiniGT',
+    scale: '1:64', price: 1425, msrp: '15', purchased: '2026-12-05', received: '',
+    store: 'OZON', inCase: 'Да', mods: '', rate: 83 },
+  { id: '104d6d73-1b12-4db1-87ef-d82d16fe50ff', make: 'Honda', model: 'Red Bull Racing RB19', color: '#1 Max Verstappen 2023', maker: 'MiniGT',
+    scale: '1:64', price: 1484, msrp: '15', purchased: '2026-12-04', received: '',
+    store: '', inCase: 'Нет', mods: '', rate: 83.48 },
+  { id: 'c9', make: 'Porsche', model: '963 4.6L Turbo V8', color: '#12 6h Spa 2024', maker: 'Norev',
+    scale: '1:18', price: 10400, msrp: '$110', purchased: '2026-04-23', received: '2026-04-24',
     store: 'OZON', inCase: 'Да', mods: 'Дата покупки примерная (? в исходной таблице)', rate: 74.9995 },
-  { make: 'Aston Martin', model: 'Valkyrie', color: 'Silver', maker: 'Poster Cars',
-    scale: '1:64', price: 1575, msrp: '$10', date: '2025-01-09', received: '2025-01-11',
-    store: 'scale-car.ru', inCase: 'Да', mods: '', rate: 101.6797 },
-  { make: 'McLaren', model: '600LT', color: 'Blue Metallic', maker: 'LCD',
-    scale: '1:64', price: 2213, msrp: '$25', date: '2025-01-11', received: '2025-01-21',
-    store: 'AliExpress', inCase: 'Да', mods: '', rate: 101.6797 },
-  { make: 'Rolls Royce', model: 'Phantom', color: 'Black Matte', maker: 'Без имени',
-    scale: '1:64', price: 1552, msrp: '', date: '2025-01-12', received: '2025-01-21',
+  { id: 'c8', make: 'Ferrari', model: 'Daytona SP3', color: 'Rosso Corsa', maker: 'Bburago',
+    scale: '1:18', price: 7887, msrp: '$110', purchased: '2026-03-06', received: '2026-03-31',
+    store: 'OZON (Межд.)', inCase: 'Да', mods: '', rate: 78.19 },
+  { id: 'c7', make: 'Ferrari', model: 'SF90 XX Stradale', color: 'Rosso Magma', maker: 'Bburago',
+    scale: '1:18', price: 4004, msrp: '$60', purchased: '2026-02-24', received: '2026-03-05',
+    store: 'AliExpress', inCase: 'Нет', mods: 'Покраска болтов дисков', rate: 76.7519 },
+  { id: 'c12', make: 'Rolls Royce', model: 'Phantom', color: 'Black Matte', maker: 'Без имени',
+    scale: '1:64', price: 1552, msrp: '', purchased: '2025-01-12', received: '2025-01-21',
     store: 'AliExpress', inCase: 'Да', mods: 'MSRP неизвестно (?)', rate: 101.6797 },
+  { id: 'c11', make: 'McLaren', model: '600LT', color: 'Blue Metallic', maker: 'LCD',
+    scale: '1:64', price: 2213, msrp: '$25', purchased: '2025-01-11', received: '2025-01-21',
+    store: 'AliExpress', inCase: 'Да', mods: '', rate: 101.6797 },
+  { id: 'c10', make: 'Aston Martin', model: 'Valkyrie', color: 'Silver', maker: 'Poster Cars',
+    scale: '1:64', price: 1575, msrp: '$10', purchased: '2025-01-09', received: '2025-01-11',
+    store: 'scale-car.ru', inCase: 'Да', mods: '', rate: 101.6797 },
 ];
 
 // ==================== ЛОГИКА ====================
@@ -1012,7 +1042,7 @@ function cellHtml(c, key) {
       return html;
     }
     case 'msrp': return escapeHtml(c.msrp || '—');
-    case 'date': return formatDate(c.date);
+    case 'purchased': return formatDate(c.purchased);
     case 'received': return formatDate(c.received);
     case 'store': return escapeHtml(c.store || '—');
     case 'case': return c.inCase === 'Нет' ? '🚫 Нет' : '✅ Да';
@@ -1080,7 +1110,7 @@ function readForm() {
     scale: $('#fScale').value,
     price: Number($('#fPrice').value) || 0,
     msrp: $('#fMsrp').value.trim(),
-    date: $('#fDate').value,
+    purchased: $('#fPurchased').value,
     received: $('#fReceived').value,
     store: $('#fStore').value.trim(),
     inCase: $('#fCase').value,
@@ -1091,7 +1121,8 @@ function readForm() {
 
 function resetForm() {
   form.reset();
-  $('#fDate').value = new Date().toISOString().slice(0, 10);
+  $('#fPurchased').value = new Date().toISOString().slice(0, 10);
+  $('#rateStatus').textContent = '';
   state.editingId = null;
   $('#submitBtn').textContent = 'Добавить';
   $('#cancelBtn').classList.add('hidden');
@@ -1125,7 +1156,7 @@ function startEdit(id) {
   $('#fScale').value = c.scale || '1:64';
   $('#fPrice').value = c.price;
   $('#fMsrp').value = c.msrp || '';
-  $('#fDate').value = c.date || '';
+  $('#fPurchased').value = c.purchased || '';
   $('#fReceived').value = c.received || '';
   $('#fStore').value = c.store || '';
   $('#fCase').value = c.inCase || 'Да';
@@ -1142,7 +1173,7 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   const data = readForm();
   if (!data.make && !data.model) return toast('Укажи марку и модель');
-  if (!data.date) return toast('Укажи дату покупки');
+  if (!data.purchased) return toast('Укажи дату покупки');
   if (data.price <= 0) return toast('Укажи цену');
   if (data.msrp && data.rate <= 0) return toast('Указан MSRP — укажи курс USD, ₽ (с cbr.ru на дату покупки)');
 
@@ -1180,7 +1211,7 @@ function openDetail(id) {
     ['Цена (уплачено)', formatMoney(c.price)],
     ['MSRP', c.msrp ? `${c.msrp} ≈ ${msrpRub(c) > 0 ? formatMoney(msrpRub(c)) : '?'}` : 'неизвестен'],
     ...(msrpRub(c) > 0 ? [['Курс на дату покупки', `${carRate(c)} ₽/$ (ЦБ РФ)`]] : []),
-    ['Дата покупки', formatDate(c.date)],
+    ['Дата покупки', formatDate(c.purchased)],
     ['Дата получения', c.received ? formatDate(c.received) : '—'],
     ['Куплена в', c.store || '—'],
     ['Под кейсом', c.inCase === 'Нет' ? '🚫 Нет' : '✅ Да'],
@@ -1198,14 +1229,7 @@ function openDetail(id) {
   }
 
   const d = daysOwned(c);
-  if (d !== null) {
-    let owned = `${d} ${plural(d, 'день', 'дня', 'дней')} с покупки`;
-    if (c.received) {
-      const recvDays = daysOwned({ date: c.received });
-      owned += `; в кейсе/руках — ${recvDays} ${plural(recvDays, 'день', 'дня', 'дней')}`;
-    }
-    rows.push(['Владение', owned]);
-  }
+  if (d !== null) rows.push(['Владение', `${d} ${plural(d, 'день', 'дня', 'дней')} с получения`]);
 
   $('#detailBody').innerHTML =
     `<h2>${escapeHtml(fullName(c))} ${c.color ? `<span class="detail-color">${escapeHtml(c.color)}</span>` : ''}</h2>` +
@@ -1321,25 +1345,35 @@ chartsToggle.addEventListener('click', () => {
   chartsToggle.classList.toggle('open', open);
 });
 
-// ---------- Загрузка актуального курса по API ----------
-// Работает при запуске на хостинге/локально; в песочнице сети нет — подсказка вместо падения
+// ---------- Загрузка курса на дату покупки ----------
 $('#fetchRateBtn').addEventListener('click', async () => {
+  const purchaseDate = $('#fPurchased').value;
+  if (!purchaseDate) return toast('Сначала укажи дату покупки');
+
   const btn = $('#fetchRateBtn');
   btn.disabled = true;
   btn.textContent = 'Загрузка...';
+  $('#rateStatus').textContent = '';
   try {
-    const resp = await fetch('https://open.er-api.com/v6/latest/USD');
+    const [year, month, day] = purchaseDate.split('-');
+    const url = `https://www.cbr-xml-daily.ru/archive/${year}/${month}/${day}/daily_json.js`;
+    const resp = await fetch(url);
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const data = await resp.json();
-    const rate = data && data.rates && data.rates.RUB;
-    if (!rate) throw new Error('нет курса RUB');
-    $('#fRate').value = Number(rate).toFixed(2);
-    toast('Курс загружен: ' + Number(rate).toFixed(2) + ' ₽/$');
+    const rate = data && data.Valute && data.Valute.USD && data.Valute.USD.Value;
+    if (!rate) throw new Error('В архиве нет курса USD на эту дату');
+    const rateDate = data.Date ? String(data.Date).slice(0, 10) : purchaseDate;
+    const value = Number(rate).toFixed(4);
+    $('#fRate').value = value;
+    $('#rateStatus').textContent = `Курс ЦБ РФ на ${formatDate(rateDate)}: ${value} ₽/$`;
+    toast('Курс загружен: ' + value + ' ₽/$');
   } catch (err) {
-    toast('Курс не загружен — впиши вручную (cbr.ru)');
+    const message = err instanceof Error ? err.message : String(err);
+    $('#rateStatus').textContent = 'Не удалось получить курс: ' + message;
+    toast('Не удалось получить курс USD: ' + message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '💱 Получить курс';
+    btn.textContent = 'Курс на дату';
   }
 });
 
@@ -1354,7 +1388,7 @@ $('#exportCsv').addEventListener('click', () => {
     'MSRP', 'Дата покупки', 'Дата получения', 'Масштаб', 'Куплена в', 'Под кейсом', 'Курс USD ₽', 'Модификации'];
   const rows = state.cars.map((c) => [
     c.make, c.model, c.color, c.maker, c.price,
-    c.msrp, c.date, c.received, c.scale, c.store, c.inCase, c.rate || '', c.mods,
+    c.msrp, c.purchased, c.received, c.scale, c.store, c.inCase, c.rate || '', c.mods,
   ]);
   const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
   download('\ufeff' + csv, 'collection.csv', 'text/csv;charset=utf-8');
@@ -1504,6 +1538,7 @@ async function createGist(token) {
       }),
     });
     store.set('garageGistId', data.id);
+    syncReady = true;
     setSyncStatus('✓ Гист создан. Дальше — автоматически.');
     toast('Гист создан');
   } catch (e) {
@@ -1549,7 +1584,7 @@ if (store.get('garageGistId') && store.get('garageToken')) {
 }
 
 // ---------- Инициализация ----------
-$('#fDate').value = new Date().toISOString().slice(0, 10);
+$('#fPurchased').value = new Date().toISOString().slice(0, 10);
 $('#fRate').placeholder = String(DEFAULT_RATE);
 
 // Диапазон дат по умолчанию: текущая дата минус год — сегодня

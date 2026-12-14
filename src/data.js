@@ -11,7 +11,7 @@ export const COLUMNS = [
   { key: 'scale', label: 'Масштаб' },
   { key: 'price', label: 'Цена (уплачено)' },
   { key: 'msrp', label: 'MSRP' },
-  { key: 'date', label: 'Дата покупки' },
+  { key: 'purchased', label: 'Дата покупки' },
   { key: 'received', label: 'Дата получения' },
   { key: 'store', label: 'Куплена в' },
   { key: 'case', label: 'Под кейсом' },
@@ -20,11 +20,11 @@ export const COLUMNS = [
   { key: 'mods', label: 'Модификации' },
 ];
 
-export const DEFAULT_COLUMNS = ['make', 'maker', 'scale', 'price', 'msrp', 'date'];
+export const DEFAULT_COLUMNS = ['make', 'maker', 'scale', 'price', 'msrp', 'purchased'];
 
 export const state = {
   cars: [],
-  filters: { search: '', scale: 'all', maker: 'all', sort: 'date-desc' },
+  filters: { search: '', scale: 'all', maker: 'all', sort: 'purchased-desc' },
   editingId: null,
   // Видимые столбцы реестра
   columns: [...DEFAULT_COLUMNS],
@@ -40,10 +40,10 @@ export const state = {
   },
 };
 
-// Дней владения с даты покупки (или null, если даты нет)
+// Дней владения с даты получения (или null, если даты нет)
 export function daysOwned(c) {
-  if (!c.date) return null;
-  return Math.max(0, Math.floor((Date.now() - new Date(c.date).getTime()) / 86400000));
+  if (!c.received) return null;
+  return Math.max(0, Math.floor((Date.now() - new Date(c.received).getTime()) / 86400000));
 }
 
 // Ряд «траты по месяцам» в диапазоне [from, to] (включительно, строкой YYYY-MM-DD)
@@ -58,7 +58,7 @@ export function monthSeries(from, to) {
   while (d <= end) {
     const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     const sum = state.cars
-      .filter((c) => String(c.date || '').slice(0, 7) === key)
+      .filter((c) => String(c.purchased || '').slice(0, 7) === key)
       .reduce((s, c) => s + (Number(c.price) || 0), 0);
     list.push({
       key,
@@ -72,7 +72,13 @@ export function monthSeries(from, to) {
 }
 
 let nextId = 1;
-const genId = () => 'c' + (nextId++);
+const genId = () => {
+  let id;
+  do {
+    id = 'c' + nextId++;
+  } while (state.cars.some((c) => c.id === id));
+  return id;
+};
 
 export function fullName(c) {
   return [c.make, c.model].filter(Boolean).join(' ').trim();
@@ -88,7 +94,7 @@ export function addCar(data) {
     scale: '1:64',
     price: 0,
     msrp: '',
-    date: '',
+    purchased: '',
     received: '',
     store: '',
     inCase: 'Да',
@@ -113,22 +119,32 @@ export function getCar(id) {
 }
 
 export function replaceCars(list) {
-  state.cars = list.map((c) => ({
-    id: genId(),
-    make: c.make || c.name || '',
-    model: c.model || '',
-    color: c.color || '',
-    maker: c.maker || c.brand || '',
-    scale: c.scale || '1:64',
-    price: Number(c.price) || 0,
-    msrp: c.msrp || '',
-    date: c.date || '',
-    received: c.received || '',
-    store: c.store || '',
-    inCase: c.inCase || 'Да',
-    mods: c.mods || '',
-    rate: Number(c.rate) || 0,
-  }));
+  const ids = new Set();
+  state.cars = list.map((c) => {
+    let id = c.id ? String(c.id) : '';
+    if (!id || ids.has(id)) {
+      do {
+        id = genId();
+      } while (ids.has(id));
+    }
+    ids.add(id);
+    return {
+      id,
+      make: c.make || c.name || '',
+      model: c.model || '',
+      color: c.color || '',
+      maker: c.maker || c.brand || '',
+      scale: c.scale || '1:64',
+      price: Number(c.price) || 0,
+      msrp: c.msrp || '',
+      purchased: c.purchased || c.date || '',
+      received: c.received || '',
+      store: c.store || '',
+      inCase: c.inCase || 'Да',
+      mods: c.mods || '',
+      rate: Number(c.rate) || 0,
+    };
+  });
 }
 
 export function uniqueMakers() {
@@ -138,8 +154,8 @@ export function uniqueMakers() {
 }
 
 const sorters = {
-  'date-desc': (a, b) => String(b.date || '').localeCompare(String(a.date || '')),
-  'date-asc': (a, b) => String(a.date || '').localeCompare(String(b.date || '')),
+  'purchased-desc': (a, b) => String(b.purchased || '').localeCompare(String(a.purchased || '')),
+  'purchased-asc': (a, b) => String(a.purchased || '').localeCompare(String(b.purchased || '')),
   'price-desc': (a, b) => (Number(b.price) || 0) - (Number(a.price) || 0),
   'price-asc': (a, b) => (Number(a.price) || 0) - (Number(b.price) || 0),
   'name-asc': (a, b) => fullName(a).localeCompare(fullName(b)),
@@ -159,7 +175,7 @@ export function filteredCars() {
     return true;
   });
 
-  return [...list].sort(sorters[sort] || sorters['date-desc']);
+  return [...list].sort(sorters[sort] || sorters['purchased-desc']);
 }
 
 const moneyFmt = new Intl.NumberFormat('ru-RU', {
@@ -210,12 +226,12 @@ export function computeStats() {
   const now = new Date();
   const thisMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
   const spentThisMonth = cars
-    .filter((c) => String(c.date || '').slice(0, 7) === thisMonth)
+    .filter((c) => String(c.purchased || '').slice(0, 7) === thisMonth)
     .reduce((s, c) => s + (Number(c.price) || 0), 0);
 
   const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
   const spentLast30 = cars
-    .filter((c) => c.date && new Date(c.date).getTime() >= cutoff)
+    .filter((c) => c.purchased && new Date(c.purchased).getTime() >= cutoff)
     .reduce((s, c) => s + (Number(c.price) || 0), 0);
 
   const byScale = {};
@@ -249,12 +265,12 @@ export function computeStats() {
 
   const inCaseCount = cars.filter((c) => c.inCase === 'Да').length;
 
-  // Самая старая и самая новая машинка по дате покупки
+  // Самая старая по дате покупки; самую новую ищем среди уже полученных
   let oldest = null, newest = null;
   for (const c of cars) {
-    if (!c.date) continue;
-    if (!oldest || c.date < oldest.date) oldest = c;
-    if (!newest || c.date > newest.date) newest = c;
+    if (!c.purchased) continue;
+    if (!oldest || c.purchased < oldest.purchased) oldest = c;
+    if (c.received && (!newest || c.purchased > newest.purchased)) newest = c;
   }
 
   return {
