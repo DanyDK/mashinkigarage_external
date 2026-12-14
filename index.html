@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гараж коллекционера</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>🏁 Гараж коллекционера</h1>
+    <p class="sub">Учёт машинок 1:18 и 1:64 — покупки, траты и статистика</p>
+  </header>
+
+  <main>
+    <!-- Статистика -->
+    <section class="cards" id="cards"></section>
+
+
+
+    <!-- Диаграммы (сворачиваемый раздел) -->
+    <section class="panel">
+      <button id="chartsToggle" class="ghost collapse-toggle" aria-expanded="false">
+        📊 Диаграммы <span class="arrow">▾</span>
+      </button>
+      <div id="chartsBody" class="hidden">
+      <div class="chart-controls">
+        <label><input type="checkbox" data-chart="monthly"> Траты по месяцам</label>
+        <label><input type="checkbox" data-chart="scaleCount"> Кол-во машин по масштабу</label>
+        <label><input type="checkbox" data-chart="scaleSum"> Траты по масштабу</label>
+        <label><input type="checkbox" data-chart="store"> По месту покупки</label>
+        <label><input type="checkbox" data-chart="maker"> Траты по производителю</label>
+        <label><input type="checkbox" data-chart="makerCount"> Кол-во машин по производителю</label>
+        <label><input type="checkbox" data-chart="storeCount"> Кол-во заказов по месту покупки</label>
+      </div>
+      <div class="chart-range">
+        <label>С: <input type="date" id="rangeFrom"></label>
+        <label>По: <input type="date" id="rangeTo"></label>
+        <span class="rate-note">Диапазон дат действует на график «Траты по месяцам»</span>
+      </div>
+      <div id="charts"></div>
+      </div>
+    </section>
+
+    <!-- Добавление (сворачиваемое) -->
+    <section class="panel">
+      <button id="formToggle" class="ghost collapse-toggle" aria-expanded="false">
+        ➕ Добавить машинку <span class="arrow">▾</span>
+      </button>
+      <form id="carForm" class="hidden">
+        <div class="form-grid">
+          <label class="field">Марка *
+            <input id="fMake" type="text" placeholder="Ferrari" required>
+          </label>
+          <label class="field">Модель *
+            <input id="fModel" type="text" placeholder="Daytona SP3" required>
+          </label>
+          <label class="field">Цвет / вариант
+            <input id="fColor" type="text" placeholder="Rosso Corsa">
+          </label>
+          <label class="field">Производитель
+            <input id="fMaker" type="text" placeholder="Bburago, Norev, LCD...">
+          </label>
+          <label class="field">Масштаб
+            <select id="fScale">
+              <option value="1:64">1:64</option>
+              <option value="1:18">1:18</option>
+              <option value="1:12">1:12</option>
+              <option value="1:24">1:24</option>
+              <option value="1:43">1:43</option>
+            </select>
+          </label>
+          <label class="field">Цена, ₽ *
+            <input id="fPrice" type="number" min="0" step="1" placeholder="0">
+          </label>
+          <label class="field">MSRP
+            <input id="fMsrp" type="text" placeholder="$110">
+          </label>
+          <label class="field">Дата покупки *
+            <input id="fDate" type="date">
+          </label>
+          <label class="field">Дата получения
+            <input id="fReceived" type="date">
+          </label>
+          <label class="field">Куплена в
+            <input id="fStore" type="text" placeholder="AliExpress, OZON...">
+          </label>
+          <label class="field">Курс USD, ₽ (на дату покупки)
+            <input id="fRate" type="number" min="1" step="0.01" placeholder="82.79">
+          </label>
+          <label class="field">Под кейсом
+            <select id="fCase">
+              <option value="Да">Да</option>
+              <option value="Нет">Нет</option>
+            </select>
+          </label>
+          <label class="field field-wide">Модификации / заметки
+            <textarea id="fMods" placeholder="Покраска болтов дисков, состояние, где купил..."></textarea>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="submitBtn">Добавить</button>
+          <button type="button" id="cancelBtn" class="ghost hidden">Отмена</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Синхронизация через GitHub Gist -->
+    <section class="panel">
+      <button id="syncToggle" class="ghost collapse-toggle" aria-expanded="false">
+        ☁️ Синхронизация через GitHub Gist <span class="arrow">▾</span>
+      </button>
+      <div id="syncBody" class="hidden">
+        <p class="rate-note sync-note">
+          Токен хранится только в этом браузере (localStorage) и никуда не уходит, кроме API GitHub.
+          Введи токен и нажми «Создать гист» один раз — дальше коллекция будет автоматически
+          сохраняться в гист и загружаться при открытии сайта на любом устройстве.
+        </p>
+        <label class="field">Personal Access Token (нужны права на gist)
+          <input id="tokenInput" type="password" placeholder="ghp_..." autocomplete="off">
+        </label>
+        <div class="sync-actions">
+          <button type="button" id="saveTokenBtn" class="ghost">💾 Сохранить токен</button>
+          <button type="button" id="syncCreateBtn">📤 Создать гист</button>
+          <button type="button" id="syncPushBtn" class="ghost">⬆️ Выгрузить сейчас</button>
+          <button type="button" id="syncPullBtn" class="ghost">⬇️ Загрузить с сайта</button>
+          <button type="button" id="syncForgetBtn" class="ghost">🚪 Забыть токен</button>
+        </div>
+        <p class="rate-note sync-status" id="syncStatus">Синхронизация не настроена.</p>
+      </div>
+    </section>
+
+    <!-- Реестр -->
+    <section class="panel">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="🔍 Поиск...">
+        <select id="scaleFilter">
+          <option value="all">Все масштабы</option>
+          <option value="1:18">1:18</option>
+          <option value="1:64">1:64</option>
+          <option value="1:12">1:12</option>
+          <option value="1:24">1:24</option>
+          <option value="1:43">1:43</option>
+        </select>
+        <select id="makerFilter">
+          <option value="all">Все производители</option>
+        </select>
+        <select id="sort">
+          <option value="date-desc">Сначала новые</option>
+          <option value="date-asc">Сначала старые</option>
+          <option value="price-desc">Цена: по убыванию</option>
+          <option value="price-asc">Цена: по возрастанию</option>
+          <option value="name-asc">По названию</option>
+        </select>
+        <button id="colsBtn" class="ghost">⚙️ Столбцы</button>
+        <span class="spacer"></span>
+        <button id="exportCsv" class="ghost">CSV</button>
+        <button id="exportJson" class="ghost">JSON</button>
+        <label class="ghost file-btn">Импорт JSON
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </label>
+      </div>
+
+      <!-- Настройка столбцов -->
+      <div id="colPanel" class="col-panel hidden">
+        <p class="rate-note">Отметь столбцы, которые показывать в реестре:</p>
+        <div id="colChecks"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="table">
+          <thead><tr id="theadRow"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="rate-note table-hint">💡 Клик по строке — подробная карточка машинки</p>
+    </section>
+
+    <footer class="hint">
+      ⚠️ Данные хранятся в памяти вкладки и сбрасываются при обновлении страницы.
+      Чтобы сохранить коллекцию — выгружай CSV или JSON и импортируй позже.
+    </footer>
+  </main>
+
+  <!-- Подробная карточка -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-box detail-box">
+      <button class="icon detail-close" id="detailClose" title="Закрыть">✕</button>
+      <div id="detailBody"></div>
+      <div class="modal-actions">
+        <button id="detailEdit">✏️ Редактировать</button>
+        <button id="detailDel" class="danger">🗑️ Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное подтверждение -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <p id="modalMsg"></p>
+      <div class="modal-actions">
+        <button id="modalYes" class="danger">Удалить</button>
+        <button id="modalNo" class="ghost">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Уведомление -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

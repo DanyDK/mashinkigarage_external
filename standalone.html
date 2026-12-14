@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гараж коллекционера</title>
+  <style>
+:root{
+  --bg:#0e1116;
+  --panel:#161b23;
+  --panel2:#1d2430;
+  --text:#e8edf4;
+  --muted:#93a0b4;
+  --accent:#ff5c39;
+  --accent2:#ffb020;
+  --line:#26303d;
+  --danger:#e5484d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  line-height:1.45;
+}
+header{padding:28px 20px 8px;text-align:center}
+header h1{margin:0;font-size:26px}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+main{
+  max-width:1000px;
+  margin:0 auto;
+  padding:16px 16px 60px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 16px;
+}
+.card-value{font-size:22px;font-weight:700}
+.card-label{color:var(--muted);font-size:13px;margin-top:4px}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+}
+.panel h2{margin:0 0 14px;font-size:17px}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;
+}
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:13px;
+  color:var(--muted);
+}
+.field-wide{grid-column:1/-1}
+input,select,textarea{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:15px;
+  width:100%;
+  font-family:inherit;
+}
+textarea{resize:vertical;min-height:60px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.form-actions{display:flex;gap:10px;margin-top:14px}
+button{
+  cursor:pointer;
+  border:none;
+  border-radius:10px;
+  padding:10px 16px;
+  font-size:15px;
+  font-weight:600;
+  background:var(--accent);
+  color:#fff;
+  transition:filter .15s;
+}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.6;cursor:default}
+button.ghost{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--text);
+  font-weight:500;
+}
+button.danger{background:var(--danger)}
+button.icon{background:transparent;padding:4px 6px;font-size:16px}
+.hidden{display:none!important}
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:14px;
+}
+.toolbar input,.toolbar select{width:auto}
+.toolbar input[type=search]{min-width:160px;flex:1}
+.spacer{flex:1}
+.file-btn{display:inline-flex;align-items:center;cursor:pointer}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:hover td{background:var(--panel2)}
+.car-name{font-weight:600}
+.car-notes{color:var(--muted);font-size:12px;margin-top:2px}
+.money{font-weight:700;color:var(--accent2);white-space:nowrap}
+.scale-badge{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:2px 8px;
+  border-radius:20px;
+  font-size:12px;
+  white-space:nowrap;
+}
+.actions{white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:20px}
+.chip{
+  display:inline-block;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:6px 12px;
+  font-size:13px;
+  margin:4px 6px 0 0;
+}
+.hint{
+  color:var(--muted);
+  font-size:12.5px;
+  text-align:center;
+  border-top:1px solid var(--line);
+  padding-top:14px;
+}
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+  padding:20px;
+}
+.modal-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px;
+  max-width:340px;
+  text-align:center;
+}
+.modal-box p{margin:0 0 6px;font-size:15px}
+.modal-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:10px 18px;
+  border-radius:12px;
+  z-index:60;
+  font-size:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,.4);
+}
+.collapse-toggle{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.collapse-toggle .arrow{transition:transform .2s}
+.collapse-toggle.open .arrow{transform:rotate(180deg)}
+#carForm{margin-top:16px}
+.col-panel{
+  border:1px dashed var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  margin-bottom:14px;
+}
+.col-check{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin:4px 14px 4px 0;
+  font-size:13.5px;
+  cursor:pointer;
+}
+.col-check input{width:auto}
+.table-hint{margin:10px 0 0;text-align:center}
+.row-click{cursor:pointer}
+.detail-box{
+  max-width:440px;
+  width:100%;
+  max-height:85vh;
+  overflow-y:auto;
+  text-align:left;
+  position:relative;
+}
+.detail-box h2{margin:0 0 14px;font-size:20px}
+.detail-color{color:var(--muted);font-size:14px;font-weight:400}
+.detail-close{position:absolute;top:10px;right:10px;color:var(--muted)}
+.detail-table{width:100%;border-collapse:collapse}
+.detail-table th{
+  text-align:left;
+  color:var(--muted);
+  font-weight:500;
+  padding:7px 8px 7px 0;
+  width:45%;
+  vertical-align:top;
+  border-bottom:1px solid var(--line);
+}
+.detail-table td{padding:7px 0;border-bottom:1px solid var(--line)}
+#chartsBody{margin-top:14px}
+.chart-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin-bottom:10px;
+  font-size:13.5px;
+}
+.chart-controls label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chart-controls input{width:auto}
+.chart-range{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+.chart-range input{width:auto;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font-size:13px}
+.charts-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.chart-box{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  min-width:0;
+  overflow:hidden;
+}
+.chart-box h3{margin:0 0 10px;font-size:14px;font-weight:600}
+.svg-chart{width:100%;height:auto;display:block}
+.svg-chart .svg-bar{fill:var(--accent)}
+.svg-chart text{fill:var(--muted)}
+.svg-chart .svg-label{font-size:11px}
+.svg-chart .svg-val{font-size:11px;fill:var(--text);font-weight:600}
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hbar-row{
+  display:grid;
+  grid-template-columns:minmax(80px,110px) 1fr auto;
+  gap:10px;
+  align-items:center;
+  font-size:13px;
+}
+.hbar-label{
+  text-align:right;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.hbar-track{
+  background:var(--panel);
+  border-radius:5px;
+  height:16px;
+  overflow:hidden;
+}
+.hbar{
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:5px;
+  min-width:2px;
+}
+.hbar-val{white-space:nowrap;font-size:12.5px}
+.diff-pos{color:var(--danger)}
+.diff-neg{color:#3fb56f}
+.rate-row{display:flex;gap:8px}
+.rate-row input{flex:1}
+.rate-row button{white-space:nowrap}
+@media (max-width:480px){
+  header h1{font-size:22px}
+  .card-value{font-size:18px}
+  .toolbar input[type=search]{min-width:120px}
+  .hbar-row{grid-template-columns:minmax(60px,80px) 1fr auto}
+}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏁 Гараж коллекционера</h1>
+    <p class="sub">Учёт машинок 1:18 и 1:64 — покупки, траты и статистика</p>
+  </header>
+
+  <main>
+    <!-- Статистика -->
+    <section class="cards" id="cards"></section>
+
+
+
+    <!-- Диаграммы (сворачиваемый раздел) -->
+    <section class="panel">
+      <button id="chartsToggle" class="ghost collapse-toggle" aria-expanded="false">
+        📊 Диаграммы <span class="arrow">▾</span>
+      </button>
+      <div id="chartsBody" class="hidden">
+      <div class="chart-controls">
+        <label><input type="checkbox" data-chart="monthly"> Траты по месяцам</label>
+        <label><input type="checkbox" data-chart="scaleCount"> Кол-во машин по масштабу</label>
+        <label><input type="checkbox" data-chart="scaleSum"> Траты по масштабу</label>
+        <label><input type="checkbox" data-chart="store"> По месту покупки</label>
+        <label><input type="checkbox" data-chart="maker"> Траты по производителю</label>
+        <label><input type="checkbox" data-chart="makerCount"> Кол-во машин по производителю</label>
+        <label><input type="checkbox" data-chart="storeCount"> Кол-во заказов по месту покупки</label>
+      </div>
+      <div class="chart-range">
+        <label>С: <input type="date" id="rangeFrom"></label>
+        <label>По: <input type="date" id="rangeTo"></label>
+        <span class="rate-note">Диапазон дат действует на график «Траты по месяцам»</span>
+      </div>
+      <div id="charts"></div>
+      </div>
+    </section>
+
+    <!-- Добавление (сворачиваемое) -->
+    <section class="panel">
+      <button id="formToggle" class="ghost collapse-toggle" aria-expanded="false">
+        ➕ Добавить машинку <span class="arrow">▾</span>
+      </button>
+      <form id="carForm" class="hidden">
+        <div class="form-grid">
+          <label class="field">Марка *
+            <input id="fMake" type="text" placeholder="Ferrari" required>
+          </label>
+          <label class="field">Модель *
+            <input id="fModel" type="text" placeholder="Daytona SP3" required>
+          </label>
+          <label class="field">Цвет / вариант
+            <input id="fColor" type="text" placeholder="Rosso Corsa">
+          </label>
+          <label class="field">Производитель
+            <input id="fMaker" type="text" placeholder="Bburago, Norev, LCD...">
+          </label>
+          <label class="field">Масштаб
+            <select id="fScale">
+              <option value="1:64">1:64</option>
+              <option value="1:18">1:18</option>
+              <option value="1:12">1:12</option>
+              <option value="1:24">1:24</option>
+              <option value="1:43">1:43</option>
+            </select>
+          </label>
+          <label class="field">Цена, ₽ *
+            <input id="fPrice" type="number" min="0" step="1" placeholder="0">
+          </label>
+          <label class="field">MSRP
+            <input id="fMsrp" type="text" placeholder="$110">
+          </label>
+          <label class="field">Дата покупки *
+            <input id="fDate" type="date">
+          </label>
+          <label class="field">Дата получения
+            <input id="fReceived" type="date">
+          </label>
+          <label class="field">Куплена в
+            <input id="fStore" type="text" placeholder="AliExpress, OZON...">
+          </label>
+          <label class="field">Под кейсом
+            <select id="fCase">
+              <option value="Да">Да</option>
+              <option value="Нет">Нет</option>
+            </select>
+          </label>
+          <label class="field">Курс USD, ₽ (на дату покупки)
+            <div class="rate-row">
+              <input id="fRate" type="number" min="1" step="0.01" placeholder="82.79">
+              <button type="button" id="fetchRateBtn" class="ghost">💱 Получить курс</button>
+            </div>
+          </label>
+          <label class="field field-wide">Модификации / заметки
+            <textarea id="fMods" placeholder="Покраска болтов дисков, состояние, где купил..."></textarea>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="submitBtn">Добавить</button>
+          <button type="button" id="cancelBtn" class="ghost hidden">Отмена</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Синхронизация через GitHub Gist -->
+    <section class="panel">
+      <button id="syncToggle" class="ghost collapse-toggle" aria-expanded="false">
+        ☁️ Синхронизация через GitHub Gist <span class="arrow">▾</span>
+      </button>
+      <div id="syncBody" class="hidden">
+        <p class="rate-note sync-note">
+          Токен хранится только в этом браузере (localStorage) и никуда не уходит, кроме API GitHub.
+          Введи токен и нажми «Создать гист» один раз — дальше коллекция будет автоматически
+          сохраняться в гист и загружаться при открытии сайта на любом устройстве.
+        </p>
+        <label class="field">Personal Access Token (нужны права на gist)
+          <input id="tokenInput" type="password" placeholder="ghp_..." autocomplete="off">
+        </label>
+        <div class="sync-actions">
+          <button type="button" id="saveTokenBtn" class="ghost">💾 Сохранить токен</button>
+          <button type="button" id="syncCreateBtn">📤 Создать гист</button>
+          <button type="button" id="syncPushBtn" class="ghost">⬆️ Выгрузить сейчас</button>
+          <button type="button" id="syncPullBtn" class="ghost">⬇️ Загрузить с сайта</button>
+          <button type="button" id="syncForgetBtn" class="ghost">🚪 Забыть токен</button>
+        </div>
+        <p class="rate-note sync-status" id="syncStatus">Синхронизация не настроена.</p>
+      </div>
+    </section>
+
+    <!-- Реестр -->
+    <section class="panel">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="🔍 Поиск...">
+        <select id="scaleFilter">
+          <option value="all">Все масштабы</option>
+          <option value="1:18">1:18</option>
+          <option value="1:64">1:64</option>
+          <option value="1:12">1:12</option>
+          <option value="1:24">1:24</option>
+          <option value="1:43">1:43</option>
+        </select>
+        <select id="makerFilter">
+          <option value="all">Все производители</option>
+        </select>
+        <select id="sort">
+          <option value="date-desc">Сначала новые</option>
+          <option value="date-asc">Сначала старые</option>
+          <option value="price-desc">Цена: по убыванию</option>
+          <option value="price-asc">Цена: по возрастанию</option>
+          <option value="name-asc">По названию</option>
+        </select>
+        <button id="colsBtn" class="ghost">⚙️ Столбцы</button>
+        <span class="spacer"></span>
+        <button id="exportCsv" class="ghost">CSV</button>
+        <button id="exportJson" class="ghost">JSON</button>
+        <label class="ghost file-btn">Импорт JSON
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </label>
+      </div>
+
+      <div id="colPanel" class="col-panel hidden">
+        <p class="rate-note">Отметь столбцы, которые показывать в реестре:</p>
+        <div id="colChecks"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="table">
+          <thead><tr id="theadRow"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="rate-note table-hint">💡 Клик по строке — подробная карточка машинки</p>
+    </section>
+
+    <footer class="hint">
+      ⚠️ Данные хранятся в памяти вкладки и сбрасываются при обновлении страницы.
+      Чтобы сохранить коллекцию — выгружай CSV или JSON и импортируй позже.
+    </footer>
+  </main>
+
+  <!-- Подробная карточка -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-box detail-box">
+      <button class="icon detail-close" id="detailClose" title="Закрыть">✕</button>
+      <div id="detailBody"></div>
+      <div class="modal-actions">
+        <button id="detailEdit">✏️ Редактировать</button>
+        <button id="detailDel" class="danger">🗑️ Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное подтверждение -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <p id="modalMsg"></p>
+      <div class="modal-actions">
+        <button id="modalYes" class="danger">Удалить</button>
+        <button id="modalNo" class="ghost">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Уведомление -->
+  <div id="toast" class="toast hidden"></div>
+
+<script type="module">
+// ==================== ДАННЫЕ ====================
+const DEFAULT_RATE = 82.79;
+
+const COLUMNS = [
+  { key: 'make', label: 'Марка / модель' },
+  { key: 'color', label: 'Цвет / вариант' },
+  { key: 'maker', label: 'Производитель' },
+  { key: 'scale', label: 'Масштаб' },
+  { key: 'price', label: 'Цена (уплачено)' },
+  { key: 'msrp', label: 'MSRP' },
+  { key: 'date', label: 'Дата покупки' },
+  { key: 'received', label: 'Дата получения' },
+  { key: 'store', label: 'Куплена в' },
+  { key: 'case', label: 'Под кейсом' },
+  { key: 'days', label: 'Дней владения' },
+  { key: 'rate', label: 'Курс на дату покупки' },
+  { key: 'mods', label: 'Модификации' },
+];
+
+const DEFAULT_COLUMNS = ['make', 'maker', 'scale', 'price', 'msrp', 'date'];
+
+const state = {
+  cars: [],
+  filters: { search: '', scale: 'all', maker: 'all', sort: 'date-desc' },
+  editingId: null,
+  columns: [...DEFAULT_COLUMNS],
+  charts: {
+    monthly: { on: true, from: '', to: '' },
+    scaleCount: { on: true },
+    scaleSum: { on: true },
+    store: { on: true },
+    maker: { on: true },
+    makerCount: { on: true },
+    storeCount: { on: true },
+  },
+};
+
+let nextId = 1;
+const genId = () => 'c' + (nextId++);
+
+function fullName(c) {
+  return [c.make, c.model].filter(Boolean).join(' ').trim();
+}
+
+function addCar(data) {
+  state.cars.push({
+    id: genId(),
+    make: '', model: '', color: '', maker: '',
+    scale: '1:64', price: 0, msrp: '', date: '', received: '',
+    store: '', inCase: 'Да', mods: '', rate: 0,
+    ...data,
+  });
+}
+
+function updateCar(id, data) {
+  const c = state.cars.find((x) => x.id === id);
+  if (c) Object.assign(c, data);
+}
+
+function removeCar(id) {
+  const i = state.cars.findIndex((x) => x.id === id);
+  if (i >= 0) state.cars.splice(i, 1);
+}
+
+function getCar(id) {
+  return state.cars.find((x) => x.id === id);
+}
+
+function replaceCars(list) {
+  state.cars = list.map((c) => ({
+    id: genId(),
+    make: c.make || c.name || '',
+    model: c.model || '',
+    color: c.color || '',
+    maker: c.maker || c.brand || '',
+    scale: c.scale || '1:64',
+    price: Number(c.price) || 0,
+    msrp: c.msrp || '',
+    date: c.date || '',
+    received: c.received || '',
+    store: c.store || '',
+    inCase: c.inCase || 'Да',
+    mods: c.mods || '',
+    rate: Number(c.rate) || 0,
+  }));
+}
+
+function uniqueMakers() {
+  return [...new Set(state.cars.map((c) => c.maker).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b)
+  );
+}
+
+const sorters = {
+  'date-desc': (a, b) => String(b.date || '').localeCompare(String(a.date || '')),
+  'date-asc': (a, b) => String(a.date || '').localeCompare(String(b.date || '')),
+  'price-desc': (a, b) => (Number(b.price) || 0) - (Number(a.price) || 0),
+  'price-asc': (a, b) => (Number(a.price) || 0) - (Number(b.price) || 0),
+  'name-asc': (a, b) => fullName(a).localeCompare(fullName(b)),
+};
+
+function filteredCars() {
+  const { search, scale, maker, sort } = state.filters;
+  const q = search.trim().toLowerCase();
+  let list = state.cars.filter((c) => {
+    if (scale !== 'all' && c.scale !== scale) return false;
+    if (maker !== 'all' && c.maker !== maker) return false;
+    if (q) {
+      const hay = `${c.make} ${c.model} ${c.color} ${c.maker} ${c.store} ${c.mods}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  return [...list].sort(sorters[sort] || sorters['date-desc']);
+}
+
+const moneyFmt = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  maximumFractionDigits: 0,
+});
+function formatMoney(n) {
+  return moneyFmt.format(Number(n) || 0);
+}
+
+function parseMsrp(s) {
+  if (!s) return 0;
+  const m = String(s).match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
+// Курс USD/RUB для машинки: зафиксированный на дату покупки, иначе по умолчанию
+function carRate(c) {
+  return Number(c.rate) > 0 ? Number(c.rate) : DEFAULT_RATE;
+}
+
+function msrpRub(c) {
+  return Math.round(parseMsrp(c.msrp) * carRate(c));
+}
+
+function daysOwned(c) {
+  if (!c.date) return null;
+  return Math.max(0, Math.floor((Date.now() - new Date(c.date).getTime()) / 86400000));
+}
+
+function monthSeries(from, to) {
+  const fromD = from ? new Date(from) : null;
+  const toD = to ? new Date(to) : null;
+  let start = fromD || new Date(2000, 0, 1);
+  if (toD && toD < start) return [];
+  const end = toD || new Date();
+  const list = [];
+  let d = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (d <= end) {
+    const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const sum = state.cars
+      .filter((c) => String(c.date || '').slice(0, 7) === key)
+      .reduce((s, c) => s + (Number(c.price) || 0), 0);
+    list.push({
+      key,
+      label: String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getFullYear()).slice(2),
+      sum,
+    });
+    d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  }
+  return list.slice(-24);
+}
+
+function computeStats() {
+  const cars = state.cars;
+  const total = cars.length;
+  const totalSpent = cars.reduce((s, c) => s + (Number(c.price) || 0), 0);
+  const avg = total ? totalSpent / total : 0;
+  const msrpTotal = cars.reduce((s, c) => s + parseMsrp(c.msrp), 0);
+  const msrpTotalRub = Math.round(cars.reduce((s, c) => s + parseMsrp(c.msrp) * carRate(c), 0));
+
+  const withMsrp = cars.filter((c) => parseMsrp(c.msrp) > 0);
+  const paidSum = withMsrp.reduce((s, c) => s + (Number(c.price) || 0), 0);
+  const msrpRubSum = withMsrp.reduce((s, c) => s + parseMsrp(c.msrp) * carRate(c), 0);
+  const vsMsrp = {
+    count: withMsrp.length,
+    paidSum,
+    msrpRubSum: Math.round(msrpRubSum),
+    diff: Math.round(paidSum - msrpRubSum),
+  };
+
+  const now = new Date();
+  const thisMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const spentThisMonth = cars
+    .filter((c) => String(c.date || '').slice(0, 7) === thisMonth)
+    .reduce((s, c) => s + (Number(c.price) || 0), 0);
+
+  const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
+  const spentLast30 = cars
+    .filter((c) => c.date && new Date(c.date).getTime() >= cutoff)
+    .reduce((s, c) => s + (Number(c.price) || 0), 0);
+
+  const byScale = {};
+  const byMaker = {};
+  const byStore = {};
+  for (const c of cars) {
+    const ks = c.scale || '—';
+    if (!byScale[ks]) byScale[ks] = { count: 0, sum: 0 };
+    byScale[ks].count++;
+    byScale[ks].sum += Number(c.price) || 0;
+
+    const km = c.maker || '—';
+    if (!byMaker[km]) byMaker[km] = { count: 0, sum: 0 };
+    byMaker[km].count++;
+    byMaker[km].sum += Number(c.price) || 0;
+
+    const kn = c.store || '—';
+    if (!byStore[kn]) byStore[kn] = { count: 0, sum: 0 };
+    byStore[kn].count++;
+    byStore[kn].sum += Number(c.price) || 0;
+  }
+
+  let mostExpensive = null;
+  for (const c of cars) {
+    if (!mostExpensive || (Number(c.price) || 0) > (Number(mostExpensive.price) || 0)) {
+      mostExpensive = c;
+    }
+  }
+
+  const inCaseCount = cars.filter((c) => c.inCase === 'Да').length;
+
+  // Самая старая и самая новая машинка по дате покупки
+  let oldest = null, newest = null;
+  for (const c of cars) {
+    if (!c.date) continue;
+    if (!oldest || c.date < oldest.date) oldest = c;
+    if (!newest || c.date > newest.date) newest = c;
+  }
+
+  return {
+    total, totalSpent, avg, msrpTotal, msrpTotalRub, vsMsrp,
+    spentThisMonth, spentLast30,
+    byScale, byMaker, byStore, mostExpensive, inCaseCount,
+    oldest: oldest ? { car: oldest, days: daysOwned(oldest) } : null,
+    newest: newest ? { car: newest, days: daysOwned(newest) } : null,
+  };
+}
+
+// Реальная коллекция, импортирована из CSV "mashinki - 1_18.csv"
+const SEED_CARS = [
+  { make: 'Ferrari', model: 'SF90 XX Stradale', color: 'Rosso Magma', maker: 'Bburago',
+    scale: '1:18', price: 4004, msrp: '$60', date: '2026-02-24', received: '2026-03-05',
+    store: 'AliExpress', inCase: 'Нет', mods: 'Покраска болтов дисков', rate: 76.7519 },
+  { make: 'Ferrari', model: 'Daytona SP3', color: 'Rosso Corsa', maker: 'Bburago',
+    scale: '1:18', price: 7887, msrp: '$110', date: '2026-03-06', received: '2026-03-31',
+    store: 'OZON (Межд.)', inCase: 'Да', mods: '', rate: 78.19 },
+  { make: 'Porsche', model: '963 4.6L Turbo V8', color: '#12 6h Spa 2024', maker: 'Norev',
+    scale: '1:18', price: 10400, msrp: '$110', date: '2026-04-23', received: '2026-04-24',
+    store: 'OZON', inCase: 'Да', mods: 'Дата покупки примерная (? в исходной таблице)', rate: 74.9995 },
+  { make: 'Aston Martin', model: 'Valkyrie', color: 'Silver', maker: 'Poster Cars',
+    scale: '1:64', price: 1575, msrp: '$10', date: '2025-01-09', received: '2025-01-11',
+    store: 'scale-car.ru', inCase: 'Да', mods: '', rate: 101.6797 },
+  { make: 'McLaren', model: '600LT', color: 'Blue Metallic', maker: 'LCD',
+    scale: '1:64', price: 2213, msrp: '$25', date: '2025-01-11', received: '2025-01-21',
+    store: 'AliExpress', inCase: 'Да', mods: '', rate: 101.6797 },
+  { make: 'Rolls Royce', model: 'Phantom', color: 'Black Matte', maker: 'Без имени',
+    scale: '1:64', price: 1552, msrp: '', date: '2025-01-12', received: '2025-01-21',
+    store: 'AliExpress', inCase: 'Да', mods: 'MSRP неизвестно (?)', rate: 101.6797 },
+];
+
+// ==================== ЛОГИКА ====================
+const $ = (s) => document.querySelector(s);
+const form = $('#carForm');
+const tbody = $('#tbody');
+
+function escapeHtml(s) {
+  return String(s).replace(
+    /[&<>"']/g,
+    (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])
+  );
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y, m, day] = String(d).split('-');
+  if (!y || !m || !day) return d;
+  return `${day}.${m}.${y}`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+
+function confirmDialog(msg) {
+  return new Promise((resolve) => {
+    const overlay = $('#modal');
+    $('#modalMsg').textContent = msg;
+    overlay.classList.remove('hidden');
+    const yes = $('#modalYes');
+    const no = $('#modalNo');
+    const done = (val) => {
+      overlay.classList.add('hidden');
+      yes.removeEventListener('click', onYes);
+      no.removeEventListener('click', onNo);
+      resolve(val);
+    };
+    function onYes() { done(true); }
+    function onNo() { done(false); }
+    yes.addEventListener('click', onYes);
+    no.addEventListener('click', onNo);
+  });
+}
+
+function download(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+// ---------- Рендер ----------
+function renderCards() {
+  const s = computeStats();
+  const diff = s.vsMsrp.diff;
+  const diffStr = s.vsMsrp.count ? (diff > 0 ? '+' : '') + formatMoney(diff) : '—';
+  const items = [
+    { label: 'Всего машинок', value: s.total },
+    { label: 'Потрачено всего', value: formatMoney(s.totalSpent) },
+    { label: 'Средняя цена', value: formatMoney(Math.round(s.avg)) },
+    { label: 'За текущий месяц', value: formatMoney(s.spentThisMonth) },
+    { label: 'За 30 дней', value: formatMoney(s.spentLast30) },
+    { label: 'MSRP всего (по курсу)', value: s.msrpTotalRub ? formatMoney(s.msrpTotalRub) : '—' },
+    {
+      label: `Оплата vs MSRP (${s.vsMsrp.count} шт)`,
+      value: diffStr,
+      cls: diff > 0 ? 'diff-pos' : 'diff-neg',
+    },
+    {
+      label: s.oldest ? `Самая старая: ${escapeHtml(fullName(s.oldest.car))}` : 'Самая старая',
+      value: s.oldest ? `${s.oldest.days} ${plural(s.oldest.days, 'день', 'дня', 'дней')}` : '—',
+    },
+    {
+      label: s.newest ? `Самая новая: ${escapeHtml(fullName(s.newest.car))}` : 'Самая новая',
+      value: s.newest ? `${s.newest.days} ${plural(s.newest.days, 'день', 'дня', 'дней')}` : '—',
+    },
+    { label: 'Машинок 1:18', value: (s.byScale['1:18'] || {}).count || 0 },
+    { label: 'Машинок 1:64', value: (s.byScale['1:64'] || {}).count || 0 },
+  ];
+  $('#cards').innerHTML = items
+    .map(
+      (i) =>
+        `<div class="card"><div class="card-value ${i.cls || ''}">${i.value}</div><div class="card-label">${i.label}</div></div>`
+    )
+    .join('');
+}
+
+
+
+// ---------- Диаграммы ----------
+function barChart(title, rows, money) {
+  if (!rows.length) {
+    return `<div class="chart-box"><h3>${escapeHtml(title)}</h3><p class="empty">Нет данных за выбранный период.</p></div>`;
+  }
+  const W = 640, H = 260;
+  const padL = 8, padR = 8, padT = 30, padB = 26;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  const step = chartW / rows.length;
+  const barW = Math.min(step * 0.62, 46);
+
+  const parts = rows.map((r, i) => {
+    const x = padL + step * i + (step - barW) / 2;
+    const h = Math.max(2, Math.round((r.value / max) * chartH));
+    const y = padT + chartH - h;
+    const val = money ? formatMoney(r.value) : String(r.value);
+    const valSvg = r.value > 0
+      ? `<text x="${(x + barW / 2).toFixed(1)}" y="${y - 7}" text-anchor="middle" class="svg-val">${escapeHtml(val)}</text>`
+      : '';
+    return `<rect x="${x.toFixed(1)}" y="${y}" width="${barW.toFixed(1)}" height="${h}" rx="4" class="svg-bar"></rect>
+      <text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="svg-label">${escapeHtml(r.label)}</text>
+      ${valSvg}`;
+  });
+
+  return `<div class="chart-box"><h3>${escapeHtml(title)}</h3>
+    <svg viewBox="0 0 ${W} ${H}" class="svg-chart" role="img" aria-label="${escapeHtml(title)}">
+      ${parts.join('')}
+    </svg>
+  </div>`;
+}
+
+function hBarChart(title, rows, money) {
+  const max = Math.max(...rows.map((r) => r.value), 0);
+  const rowsHtml = rows
+    .map((r) => {
+      const w = max > 0 ? Math.max(2, Math.round((r.value / max) * 100)) : 0;
+      const val = money ? formatMoney(r.value) : String(r.value);
+      return `<div class="hbar-row">
+        <div class="hbar-label" title="${escapeHtml(r.label)}">${escapeHtml(r.label)}</div>
+        <div class="hbar-track"><div class="hbar" style="width:${w}%"></div></div>
+        <div class="hbar-val">${val}</div>
+      </div>`;
+    })
+    .join('');
+  return `<div class="chart-box"><h3>${escapeHtml(title)}</h3><div class="hbars">${rowsHtml}</div></div>`;
+}
+
+function renderCharts() {
+  const el = $('#charts');
+  const cfg = state.charts;
+  const s = computeStats();
+  const boxes = [];
+
+  if (cfg.monthly.on) {
+    const from = cfg.monthly.from, to = cfg.monthly.to;
+    const series = monthSeries(from, to);
+    const label = from || to ? `${from ? formatDate(from) : 'нач.'} — ${to ? formatDate(to) : 'сегодня'}` : 'весь период';
+    boxes.push(barChart(`Траты по месяцам (${label})`, series.map((m) => ({ label: m.label, value: m.sum })), true));
+  }
+
+  const scaleCountRows = Object.entries(s.byScale).map(([k, v]) => ({ label: k, value: v.count }));
+  if (cfg.scaleCount.on && scaleCountRows.length) {
+    boxes.push(hBarChart('Количество машин по масштабу', scaleCountRows, false));
+  }
+
+  const scaleSumRows = Object.entries(s.byScale).map(([k, v]) => ({ label: k, value: Math.round(v.sum) }));
+  if (cfg.scaleSum.on && scaleSumRows.length) {
+    boxes.push(hBarChart('Траты по масштабу', scaleSumRows, true));
+  }
+
+  const storeRows = Object.entries(s.byStore).map(([k, v]) => ({ label: k, value: Math.round(v.sum) }));
+  if (cfg.store.on && storeRows.length) {
+    boxes.push(hBarChart('Траты по месту покупки', storeRows, true));
+  }
+
+  const makerRows = Object.entries(s.byMaker).map(([k, v]) => ({ label: k, value: Math.round(v.sum) }));
+  if (cfg.maker.on && makerRows.length) {
+    boxes.push(hBarChart('Траты по производителю', makerRows, true));
+  }
+
+  const makerCountRows = Object.entries(s.byMaker).map(([k, v]) => ({ label: k, value: v.count }));
+  if (cfg.makerCount && cfg.makerCount.on && makerCountRows.length) {
+    boxes.push(hBarChart('Количество машинок по производителю', makerCountRows, false));
+  }
+
+  const storeCountRows = Object.entries(s.byStore).map(([k, v]) => ({ label: k, value: v.count }));
+  if (cfg.storeCount && cfg.storeCount.on && storeCountRows.length) {
+    boxes.push(hBarChart('Количество заказов по месту покупки', storeCountRows, false));
+  }
+
+  el.innerHTML = boxes.length
+    ? `<div class="charts-grid">${boxes.join('')}</div>`
+    : '<p class="empty">Все диаграммы выключены — включи выше.</p>';
+
+  document.querySelectorAll('[data-chart]').forEach((cb) => {
+    cb.checked = cfg[cb.dataset.chart].on;
+  });
+}
+
+function renderMakerOptions() {
+  const sel = $('#makerFilter');
+  const cur = sel.value;
+  const makers = uniqueMakers();
+  sel.innerHTML =
+    '<option value="all">Все производители</option>' +
+    makers.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+  sel.value = makers.includes(cur) ? cur : 'all';
+}
+
+// ---------- Реестр ----------
+function cellHtml(c, key) {
+  switch (key) {
+    case 'make': {
+      const notes = [];
+      if (c.color) notes.push(c.color);
+      if (c.received) notes.push('получена ' + formatDate(c.received));
+      return `<div class="car-name">${escapeHtml(fullName(c))}</div>` +
+        (notes.length ? `<div class="car-notes">${escapeHtml(notes.join(' · '))}</div>` : '');
+    }
+    case 'color': return escapeHtml(c.color || '—');
+    case 'maker': return escapeHtml(c.maker || '—');
+    case 'scale': return `<span class="scale-badge">${escapeHtml(c.scale || '—')}</span>`;
+    case 'price': {
+      let html = `<span class="money">${formatMoney(c.price)}</span>`;
+      if (c.msrp && msrpRub(c) > 0) {
+        const m = msrpRub(c);
+        const d = c.price - m;
+        const cls = d > 0 ? 'diff-pos' : 'diff-neg';
+        html += `<div class="car-notes">MSRP ${escapeHtml(c.msrp)} ≈ ${formatMoney(m)} · <span class="${cls}">${d > 0 ? 'переплата +' : 'ниже на '}${formatMoney(Math.abs(d))}</span></div>`;
+      } else if (c.msrp) {
+        html += '<div class="car-notes">MSRP неизвестен</div>';
+      }
+      return html;
+    }
+    case 'msrp': return escapeHtml(c.msrp || '—');
+    case 'date': return formatDate(c.date);
+    case 'received': return formatDate(c.received);
+    case 'store': return escapeHtml(c.store || '—');
+    case 'case': return c.inCase === 'Нет' ? '🚫 Нет' : '✅ Да';
+    case 'days': {
+      const d = daysOwned(c);
+      return d === null ? '—' : `${d} ${plural(d, 'день', 'дня', 'дней')}`;
+    }
+    case 'rate': return Number(c.rate) > 0 ? `${c.rate} ₽/$` : '—';
+    case 'mods': return escapeHtml(c.mods || '—');
+    default: return '';
+  }
+}
+
+function renderColChecks() {
+  $('#colChecks').innerHTML = COLUMNS
+    .map(
+      (c) =>
+        `<label class="col-check"><input type="checkbox" data-col="${c.key}" ${state.columns.includes(c.key) ? 'checked' : ''}> ${escapeHtml(c.label)}</label>`
+    )
+    .join('');
+}
+
+function renderTable() {
+  const cols = COLUMNS.filter((c) => state.columns.includes(c.key));
+  $('#theadRow').innerHTML =
+    '<th>#</th>' +
+    cols.map((c) => `<th>${escapeHtml(c.label)}</th>`).join('') +
+    '<th></th>';
+
+  const list = filteredCars();
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="${cols.length + 2}" class="empty">Ничего не найдено. Измени фильтры или добавь машинку.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list
+    .map(
+      (c, i) => `
+    <tr data-id="${c.id}" class="row-click">
+      <td>${i + 1}</td>
+      ${cols.map((col) => `<td>${cellHtml(c, col.key)}</td>`).join('')}
+      <td class="actions">
+        <button class="icon edit" title="Редактировать">✏️</button>
+        <button class="icon del" title="Удалить">🗑️</button>
+      </td>
+    </tr>`
+    )
+    .join('');
+}
+
+function render() {
+  renderCards();
+  renderCharts();
+  renderMakerOptions();
+  renderTable();
+  schedulePush();
+}
+
+// ---------- Форма ----------
+function readForm() {
+  return {
+    make: $('#fMake').value.trim(),
+    model: $('#fModel').value.trim(),
+    color: $('#fColor').value.trim(),
+    maker: $('#fMaker').value.trim(),
+    scale: $('#fScale').value,
+    price: Number($('#fPrice').value) || 0,
+    msrp: $('#fMsrp').value.trim(),
+    date: $('#fDate').value,
+    received: $('#fReceived').value,
+    store: $('#fStore').value.trim(),
+    inCase: $('#fCase').value,
+    mods: $('#fMods').value.trim(),
+    rate: Number($('#fRate').value) || 0,
+  };
+}
+
+function resetForm() {
+  form.reset();
+  $('#fDate').value = new Date().toISOString().slice(0, 10);
+  state.editingId = null;
+  $('#submitBtn').textContent = 'Добавить';
+  $('#cancelBtn').classList.add('hidden');
+}
+
+function openForm() {
+  form.classList.remove('hidden');
+  $('#formToggle').setAttribute('aria-expanded', 'true');
+  $('#formToggle').classList.add('open');
+}
+
+function closeForm() {
+  form.classList.add('hidden');
+  $('#formToggle').setAttribute('aria-expanded', 'false');
+  $('#formToggle').classList.remove('open');
+}
+
+$('#formToggle').addEventListener('click', () => {
+  form.classList.contains('hidden') ? openForm() : closeForm();
+});
+
+function startEdit(id) {
+  const c = getCar(id);
+  if (!c) return;
+  closeDetail();
+  state.editingId = id;
+  $('#fMake').value = c.make || '';
+  $('#fModel').value = c.model || '';
+  $('#fColor').value = c.color || '';
+  $('#fMaker').value = c.maker || '';
+  $('#fScale').value = c.scale || '1:64';
+  $('#fPrice').value = c.price;
+  $('#fMsrp').value = c.msrp || '';
+  $('#fDate').value = c.date || '';
+  $('#fReceived').value = c.received || '';
+  $('#fStore').value = c.store || '';
+  $('#fCase').value = c.inCase || 'Да';
+  $('#fRate').value = c.rate || '';
+  $('#fRate').placeholder = String(DEFAULT_RATE);
+  $('#fMods').value = c.mods || '';
+  $('#submitBtn').textContent = 'Сохранить';
+  $('#cancelBtn').classList.remove('hidden');
+  openForm();
+  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = readForm();
+  if (!data.make && !data.model) return toast('Укажи марку и модель');
+  if (!data.date) return toast('Укажи дату покупки');
+  if (data.price <= 0) return toast('Укажи цену');
+  if (data.msrp && data.rate <= 0) return toast('Указан MSRP — укажи курс USD, ₽ (с cbr.ru на дату покупки)');
+
+  if (state.editingId) {
+    updateCar(state.editingId, data);
+    toast('Изменения сохранены');
+  } else {
+    addCar(data);
+    toast('Машинка добавлена 🏁');
+  }
+  resetForm();
+  closeForm();
+  render();
+});
+
+$('#cancelBtn').addEventListener('click', () => {
+  resetForm();
+  closeForm();
+});
+
+// ---------- Детальная карточка ----------
+let detailId = null;
+
+function openDetail(id) {
+  const c = getCar(id);
+  if (!c) return;
+  detailId = id;
+
+  const rows = [
+    ['Марка', c.make || '—'],
+    ['Модель', c.model || '—'],
+    ['Цвет / вариант', c.color || '—'],
+    ['Производитель модели', c.maker || '—'],
+    ['Масштаб', c.scale || '—'],
+    ['Цена (уплачено)', formatMoney(c.price)],
+    ['MSRP', c.msrp ? `${c.msrp} ≈ ${msrpRub(c) > 0 ? formatMoney(msrpRub(c)) : '?'}` : 'неизвестен'],
+    ...(msrpRub(c) > 0 ? [['Курс на дату покупки', `${carRate(c)} ₽/$ (ЦБ РФ)`]] : []),
+    ['Дата покупки', formatDate(c.date)],
+    ['Дата получения', c.received ? formatDate(c.received) : '—'],
+    ['Куплена в', c.store || '—'],
+    ['Под кейсом', c.inCase === 'Нет' ? '🚫 Нет' : '✅ Да'],
+    ['Модификации', c.mods || '—'],
+  ];
+
+  const msrpVal = parseMsrp(c.msrp);
+  if (msrpVal > 0) {
+    const m = Math.round(msrpVal * carRate(c));
+    const d = c.price - m;
+    rows.push([
+      'Оплата vs MSRP',
+      `<span class="${d > 0 ? 'diff-pos' : 'diff-neg'}">${d > 0 ? 'переплата +' : 'ниже на '}${formatMoney(Math.abs(d))}</span>`,
+    ]);
+  }
+
+  const d = daysOwned(c);
+  if (d !== null) {
+    let owned = `${d} ${plural(d, 'день', 'дня', 'дней')} с покупки`;
+    if (c.received) {
+      const recvDays = daysOwned({ date: c.received });
+      owned += `; в кейсе/руках — ${recvDays} ${plural(recvDays, 'день', 'дня', 'дней')}`;
+    }
+    rows.push(['Владение', owned]);
+  }
+
+  $('#detailBody').innerHTML =
+    `<h2>${escapeHtml(fullName(c))} ${c.color ? `<span class="detail-color">${escapeHtml(c.color)}</span>` : ''}</h2>` +
+    '<table class="detail-table">' +
+    rows
+      .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${v.startsWith('<span') ? v : escapeHtml(v)}</td></tr>`)
+      .join('') +
+    '</table>';
+
+  $('#detailModal').classList.remove('hidden');
+}
+
+function closeDetail() {
+  detailId = null;
+  $('#detailModal').classList.add('hidden');
+}
+
+$('#detailClose').addEventListener('click', closeDetail);
+$('#detailModal').addEventListener('click', (e) => {
+  if (e.target === $('#detailModal')) closeDetail();
+});
+$('#detailEdit').addEventListener('click', () => {
+  if (detailId) startEdit(detailId);
+});
+$('#detailDel').addEventListener('click', async () => {
+  if (!detailId) return;
+  const c = getCar(detailId);
+  const ok = await confirmDialog(`Удалить «${c ? fullName(c) : ''}»?`);
+  if (ok) {
+    removeCar(detailId);
+    closeDetail();
+    render();
+    toast('Удалено');
+  }
+});
+
+// ---------- Клик по строке ----------
+tbody.addEventListener('click', async (e) => {
+  const row = e.target.closest('tr');
+  if (!row || !row.dataset.id) return;
+  const id = row.dataset.id;
+
+  if (e.target.closest('.edit')) {
+    startEdit(id);
+  } else if (e.target.closest('.del')) {
+    const c = getCar(id);
+    const ok = await confirmDialog(`Удалить «${c ? fullName(c) : ''}»?`);
+    if (ok) {
+      removeCar(id);
+      if (state.editingId === id) resetForm();
+      render();
+      toast('Удалено');
+    }
+  } else {
+    openDetail(id);
+  }
+});
+
+// ---------- Фильтры ----------
+$('#search').addEventListener('input', (e) => {
+  state.filters.search = e.target.value;
+  renderTable();
+});
+$('#scaleFilter').addEventListener('change', (e) => {
+  state.filters.scale = e.target.value;
+  renderTable();
+});
+$('#makerFilter').addEventListener('change', (e) => {
+  state.filters.maker = e.target.value;
+  renderTable();
+});
+$('#sort').addEventListener('change', (e) => {
+  state.filters.sort = e.target.value;
+  renderTable();
+});
+
+// ---------- Столбцы ----------
+$('#colsBtn').addEventListener('click', () => {
+  $('#colPanel').classList.toggle('hidden');
+});
+$('#colChecks').addEventListener('change', (e) => {
+  const cb = e.target.closest('input[data-col]');
+  if (!cb) return;
+  const key = cb.dataset.col;
+  if (cb.checked && !state.columns.includes(key)) state.columns.push(key);
+  if (!cb.checked) state.columns = state.columns.filter((k) => k !== key);
+  state.columns = COLUMNS.filter((c) => state.columns.includes(c.key)).map((c) => c.key);
+  renderTable();
+});
+
+// ---------- Диаграммы: управление ----------
+document.querySelectorAll('[data-chart]').forEach((cb) => {
+  cb.addEventListener('change', () => {
+    state.charts[cb.dataset.chart].on = cb.checked;
+    renderCharts();
+  });
+});
+$('#rangeFrom').addEventListener('change', (e) => {
+  state.charts.monthly.from = e.target.value;
+  renderCharts();
+});
+$('#rangeTo').addEventListener('change', (e) => {
+  state.charts.monthly.to = e.target.value;
+  renderCharts();
+});
+
+// Сворачивание раздела «Диаграммы»
+const chartsToggle = $('#chartsToggle');
+const chartsBody = $('#chartsBody');
+chartsToggle.addEventListener('click', () => {
+  const open = !chartsBody.classList.toggle('hidden');
+  chartsToggle.setAttribute('aria-expanded', String(open));
+  chartsToggle.classList.toggle('open', open);
+});
+
+// ---------- Загрузка актуального курса по API ----------
+// Работает при запуске на хостинге/локально; в песочнице сети нет — подсказка вместо падения
+$('#fetchRateBtn').addEventListener('click', async () => {
+  const btn = $('#fetchRateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Загрузка...';
+  try {
+    const resp = await fetch('https://open.er-api.com/v6/latest/USD');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const rate = data && data.rates && data.rates.RUB;
+    if (!rate) throw new Error('нет курса RUB');
+    $('#fRate').value = Number(rate).toFixed(2);
+    toast('Курс загружен: ' + Number(rate).toFixed(2) + ' ₽/$');
+  } catch (err) {
+    toast('Курс не загружен — впиши вручную (cbr.ru)');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💱 Получить курс';
+  }
+});
+
+// ---------- Экспорт / Импорт ----------
+function csvCell(v) {
+  return `"${String(v ?? '').replace(/"/g, '""')}"`;
+}
+
+$('#exportCsv').addEventListener('click', () => {
+  if (!state.cars.length) return toast('Нет данных для экспорта');
+  const header = ['Марка', 'Модель', 'Цвет/Вариант', 'Производитель', 'Цена руб',
+    'MSRP', 'Дата покупки', 'Дата получения', 'Масштаб', 'Куплена в', 'Под кейсом', 'Курс USD ₽', 'Модификации'];
+  const rows = state.cars.map((c) => [
+    c.make, c.model, c.color, c.maker, c.price,
+    c.msrp, c.date, c.received, c.scale, c.store, c.inCase, c.rate || '', c.mods,
+  ]);
+  const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+  download('\ufeff' + csv, 'collection.csv', 'text/csv;charset=utf-8');
+  toast('CSV сохранён');
+});
+
+$('#exportJson').addEventListener('click', () => {
+  if (!state.cars.length) return toast('Нет данных для экспорта');
+  download(JSON.stringify(state.cars, null, 2), 'collection.json', 'application/json');
+  toast('JSON сохранён');
+});
+
+$('#importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data)) throw new Error('not array');
+      replaceCars(data);
+      render();
+      toast(`Импортировано: ${state.cars.length} шт`);
+    } catch (err) {
+      toast('Не удалось прочитать файл');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// ---------- Синхронизация через GitHub Gist ----------
+// Токен хранится только в localStorage этого устройства (вне песочницы).
+const syncMem = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return syncMem[k] || null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { syncMem[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { delete syncMem[k]; } },
+};
+
+let syncReady = false;
+let pushTimer = null;
+
+function setSyncStatus(msg) {
+  $('#syncStatus').textContent = msg;
+}
+
+function syncHeaders() {
+  return {
+    'Authorization': 'Bearer ' + store.get('garageToken'),
+    'Accept': 'application/vnd.github+json',
+  };
+}
+
+async function apiCall(url, opts) {
+  const resp = await fetch(url, opts);
+  if (!resp.ok) {
+    let msg = 'HTTP ' + resp.status;
+    if (resp.status === 404) msg += ' — скорее всего у токена нет доступа к гистам: нужен Classic-токен с галочкой «gist»';
+    if (resp.status === 401) msg += ' — токен недействителен или скопирован с ошибкой';
+    if (resp.status === 403) msg += ' — токену запрещены нужные права';
+    throw new Error(msg);
+  }
+  return resp.json();
+}
+
+function schedulePush() {
+  if (!syncReady || !store.get('garageGistId')) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushGist, 1500);
+}
+
+async function pushGist() {
+  const id = store.get('garageGistId');
+  if (!id || !store.get('garageToken')) return setSyncStatus('Синхронизация не настроена.');
+  try {
+    setSyncStatus('Сохраняю в гист...');
+    await apiCall('https://api.github.com/gists/' + id, {
+      method: 'PATCH',
+      headers: syncHeaders(),
+      body: JSON.stringify({ files: { 'collection.json': { content: JSON.stringify(state.cars, null, 2) } } }),
+    });
+    setSyncStatus('✓ Синхронизировано: ' + new Date().toLocaleTimeString('ru-RU'));
+  } catch (e) {
+    setSyncStatus('Ошибка сохранения: ' + e.message);
+  }
+}
+
+async function pullGist() {
+  const id = store.get('garageGistId');
+  if (!id || !store.get('garageToken')) return;
+  try {
+    setSyncStatus('Загружаю с гита...');
+    const data = await apiCall('https://api.github.com/gists/' + id, { headers: syncHeaders() });
+    const file = data.files['collection.json'];
+    if (!file) throw new Error('файл не найден');
+    const list = JSON.parse(file.content);
+    if (!Array.isArray(list)) throw new Error('неверный формат');
+    replaceCars(list);
+    render();
+    setSyncStatus('✓ Загружено ' + list.length + ' шт · ' + new Date().toLocaleTimeString('ru-RU'));
+  } catch (e) {
+    setSyncStatus('Ошибка загрузки: ' + e.message);
+  }
+}
+
+// Ищем уже созданный ранее гист коллекции (по описанию), чтобы не создавать дубли
+async function findExistingGist() {
+  const list = await apiCall('https://api.github.com/gists', { headers: syncHeaders() });
+  const found = list.find((g) => String(g.description || '').toLowerCase().includes('гараж коллекционера'));
+  return found ? found.id : null;
+}
+
+async function connectGist() {
+  const token = $('#tokenInput').value.trim() || store.get('garageToken');
+  if (!token) return toast('Сначала введи токен');
+  store.set('garageToken', token);
+  $('#tokenInput').value = '';
+  if (store.get('garageGistId')) return pullGist();
+  try {
+    setSyncStatus('Ищу существующий гист...');
+    const id = await findExistingGist();
+    if (id) {
+      store.set('garageGistId', id);
+      syncReady = true;
+      toast('Гист найден и подключён');
+      await pullGist();
+    } else {
+      await createGist(token);
+    }
+  } catch (e) {
+    setSyncStatus('Ошибка подключения к гисту: ' + e.message);
+  }
+}
+
+async function createGist(token) {
+  if (!token) return toast('Сначала введи токен');
+  try {
+    setSyncStatus('Создаю гист...');
+    const data = await apiCall('https://api.github.com/gists', {
+      method: 'POST',
+      headers: syncHeaders(),
+      body: JSON.stringify({
+        description: 'Коллекция машинок — гараж коллекционера',
+        public: false,
+        files: { 'collection.json': { content: JSON.stringify(state.cars, null, 2) } },
+      }),
+    });
+    store.set('garageGistId', data.id);
+    setSyncStatus('✓ Гист создан. Дальше — автоматически.');
+    toast('Гист создан');
+  } catch (e) {
+    setSyncStatus('Ошибка создания гиста: ' + e.message);
+  }
+}
+
+$('#syncToggle').addEventListener('click', () => {
+  const open = !$('#syncBody').classList.toggle('hidden');
+  $('#syncToggle').setAttribute('aria-expanded', String(open));
+  $('#syncToggle').classList.toggle('open', open);
+});
+$('#saveTokenBtn').addEventListener('click', () => {
+  const t = $('#tokenInput').value.trim();
+  if (!t) return toast('Введи токен');
+  store.set('garageToken', t);
+  $('#tokenInput').value = '';
+  toast('Токен сохранён, подключаюсь к гисту...');
+  connectGist();
+});
+$('#syncCreateBtn').addEventListener('click', connectGist);
+$('#syncPushBtn').addEventListener('click', () => {
+  if (!store.get('garageGistId')) return toast('Сначала создай гист');
+  pushGist();
+});
+$('#syncPullBtn').addEventListener('click', () => {
+  if (!store.get('garageGistId')) return toast('Сначала создай гист');
+  pullGist();
+});
+$('#syncForgetBtn').addEventListener('click', () => {
+  store.del('garageToken');
+  store.del('garageGistId');
+  syncReady = false;
+  setSyncStatus('Синхронизация не настроена.');
+  toast('Токен и гист забыты на этом устройстве');
+});
+
+// Первичная загрузка: если гист подключён — тянем данные с него
+if (store.get('garageGistId') && store.get('garageToken')) {
+  pullGist().finally(() => { syncReady = true; });
+} else {
+  syncReady = true;
+}
+
+// ---------- Инициализация ----------
+$('#fDate').value = new Date().toISOString().slice(0, 10);
+$('#fRate').placeholder = String(DEFAULT_RATE);
+
+// Диапазон дат по умолчанию: текущая дата минус год — сегодня
+const today = new Date();
+const yearAgo = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
+state.charts.monthly.from = yearAgo.toISOString().slice(0, 10);
+state.charts.monthly.to = today.toISOString().slice(0, 10);
+$('#rangeFrom').value = state.charts.monthly.from;
+$('#rangeTo').value = state.charts.monthly.to;
+
+renderColChecks();
+replaceCars(SEED_CARS);
+render();
+</script>
+</body>
+</html>

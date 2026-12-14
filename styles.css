@@ -1,0 +1,380 @@
+:root{
+  --bg:#0e1116;
+  --panel:#161b23;
+  --panel2:#1d2430;
+  --text:#e8edf4;
+  --muted:#93a0b4;
+  --accent:#ff5c39;
+  --accent2:#ffb020;
+  --line:#26303d;
+  --danger:#e5484d;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  line-height:1.45;
+}
+
+header{padding:28px 20px 8px;text-align:center}
+header h1{margin:0;font-size:26px}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+
+main{
+  max-width:1000px;
+  margin:0 auto;
+  padding:16px 16px 60px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+/* Карточки статистики */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 16px;
+}
+.card-value{font-size:22px;font-weight:700}
+.card-label{color:var(--muted);font-size:13px;margin-top:4px}
+
+/* Курс валюты */
+.rate-bar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:12px 18px;
+}
+.rate-bar .field{
+  flex-direction:row;
+  align-items:center;
+  font-size:14px;
+}
+.rate-input{width:120px}
+
+/* Синхронизация через гист */
+#syncBody{margin-top:14px}
+.sync-note{margin:0 0 12px}
+#syncBody .field{margin-bottom:12px}
+.sync-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sync-status{margin:0}
+.rate-note{color:var(--muted);font-size:12.5px}
+
+.diff-pos{color:var(--danger)}
+.diff-neg{color:#3fb56f}
+
+/* Панели */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+}
+.panel h2{margin:0 0 14px;font-size:17px}
+
+/* Форма */
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;
+}
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:13px;
+  color:var(--muted);
+}
+.field-wide{grid-column:1/-1}
+
+input,select,textarea{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:15px;
+  width:100%;
+  font-family:inherit;
+}
+textarea{resize:vertical;min-height:60px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+
+.form-actions{display:flex;gap:10px;margin-top:14px}
+
+/* Кнопки */
+button{
+  cursor:pointer;
+  border:none;
+  border-radius:10px;
+  padding:10px 16px;
+  font-size:15px;
+  font-weight:600;
+  background:var(--accent);
+  color:#fff;
+  transition:filter .15s;
+}
+button:hover{filter:brightness(1.12)}
+button.ghost{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--text);
+  font-weight:500;
+}
+button.danger{background:var(--danger)}
+button.icon{background:transparent;padding:4px 6px;font-size:16px}
+
+.hidden{display:none!important}
+
+/* Панель инструментов */
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:14px;
+}
+.toolbar input,.toolbar select{width:auto}
+.toolbar input[type=search]{min-width:160px;flex:1}
+.spacer{flex:1}
+.file-btn{display:inline-flex;align-items:center;cursor:pointer}
+
+/* Таблица */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tbody tr:hover td{background:var(--panel2)}
+.car-name{font-weight:600}
+.car-notes{color:var(--muted);font-size:12px;margin-top:2px}
+.money{font-weight:700;color:var(--accent2);white-space:nowrap}
+.scale-badge{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:2px 8px;
+  border-radius:20px;
+  font-size:12px;
+  white-space:nowrap;
+}
+.actions{white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:20px}
+
+/* Чипы масштаба */
+.chip{
+  display:inline-block;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:6px 12px;
+  font-size:13px;
+  margin:4px 6px 0 0;
+}
+
+/* График */
+.bars{display:flex;gap:10px;align-items:stretch;height:190px;padding-top:6px}
+.bar-col{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+}
+.bar-val{font-size:11px;color:var(--muted);white-space:nowrap}
+.bar-track{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bar{
+  width:60%;
+  max-width:44px;
+  background:linear-gradient(180deg,var(--accent),var(--accent2));
+  border-radius:6px 6px 0 0;
+  min-height:2px;
+}
+.bar-label{font-size:12px;color:var(--muted)}
+
+/* Подвал-подсказка */
+.hint{
+  color:var(--muted);
+  font-size:12.5px;
+  text-align:center;
+  border-top:1px solid var(--line);
+  padding-top:14px;
+}
+
+/* Сворачиваемая форма */
+.collapse-toggle{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.collapse-toggle .arrow{transition:transform .2s}
+.collapse-toggle.open .arrow{transform:rotate(180deg)}
+#carForm{margin-top:16px}
+
+/* Панель столбцов */
+.col-panel{
+  border:1px dashed var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  margin-bottom:14px;
+}
+.col-check{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin:4px 14px 4px 0;
+  font-size:13.5px;
+  cursor:pointer;
+}
+.col-check input{width:auto}
+.table-hint{margin:10px 0 0;text-align:center}
+
+/* Строки таблицы */
+.row-click{cursor:pointer}
+
+/* Детальная карточка */
+.detail-box{
+  max-width:440px;
+  width:100%;
+  max-height:85vh;
+  overflow-y:auto;
+  text-align:left;
+  position:relative;
+}
+.detail-box h2{margin:0 0 14px;font-size:20px}
+.detail-color{color:var(--muted);font-size:14px;font-weight:400}
+.detail-close{position:absolute;top:10px;right:10px;color:var(--muted)}
+.detail-table{width:100%;border-collapse:collapse}
+.detail-table th{
+  text-align:left;
+  color:var(--muted);
+  font-weight:500;
+  padding:7px 8px 7px 0;
+  width:45%;
+  vertical-align:top;
+  border-bottom:1px solid var(--line);
+}
+.detail-table td{padding:7px 0;border-bottom:1px solid var(--line)}
+
+/* Диаграммы */
+#chartsBody{margin-top:14px}
+.chart-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin-bottom:10px;
+  font-size:13.5px;
+}
+.chart-controls label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chart-controls input{width:auto}
+.chart-range{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+.chart-range input{width:auto;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font-size:13px}
+.charts-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.chart-box{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  min-width:0;
+  overflow:hidden;
+}
+.chart-box h3{margin:0 0 10px;font-size:14px;font-weight:600}
+.chart-box .bars{height:170px}
+.chart-box .bar-label{font-size:11px}
+
+/* SVG-диаграмма трат по месяцам */
+.svg-chart{width:100%;height:auto;display:block}
+.svg-chart .svg-bar{fill:var(--accent)}
+.svg-chart text{fill:var(--muted)}
+.svg-chart .svg-label{font-size:11px}
+.svg-chart .svg-val{font-size:11px;fill:var(--text);font-weight:600}
+
+/* Горизонтальные бары */
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hbar-row{
+  display:grid;
+  grid-template-columns:minmax(80px,110px) 1fr auto;
+  gap:10px;
+  align-items:center;
+  font-size:13px;
+}
+.hbar-label{
+  text-align:right;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.hbar-track{
+  background:var(--panel);
+  border-radius:5px;
+  height:16px;
+  overflow:hidden;
+}
+.hbar{
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:5px;
+  min-width:2px;
+}
+.hbar-val{white-space:nowrap;font-size:12.5px}
+@media (max-width:480px){
+  .hbar-row{grid-template-columns:minmax(60px,80px) 1fr auto}
+}
+
+/* Модальное окно */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+  padding:20px;
+}
+.modal-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px;
+  max-width:340px;
+  text-align:center;
+}
+.modal-box p{margin:0 0 6px;font-size:15px}
+.modal-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+
+/* Уведомление */
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:10px 18px;
+  border-radius:12px;
+  z-index:60;
+  font-size:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,.4);
+}
+
+@media (max-width:480px){
+  header h1{font-size:22px}
+  .card-value{font-size:18px}
+  .toolbar input[type=search]{min-width:120px}
+}
